@@ -1,3 +1,4 @@
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -25,11 +26,23 @@ export const PORT = Number(process.env.PORT) || 3001
 export const APP_URL = (process.env.APP_URL || 'http://localhost:5173').replace(/\/+$/, '')
 export const APP_ORIGIN = new URL(APP_URL).origin
 
+// `npm run dev:mobile` : le site est aussi ouvert depuis un téléphone du même Wi-Fi,
+// via l'adresse locale de l'ordinateur (ex. http://192.168.1.20:5173).
+export const DEV_LAN = !IS_PROD && process.env.DEV_LAN === '1'
+
+function lanOrigins() {
+    const port = new URL(APP_URL).port
+    return Object.values(os.networkInterfaces()).flat()
+        .filter((net) => net && net.family === 'IPv4' && !net.internal)
+        .map((net) => `http://${net.address}${port ? `:${port}` : ''}`)
+}
+
 // Origines autorisées à envoyer des requêtes qui modifient des données (anti-CSRF).
 // En développement on accepte aussi le serveur API ouvert directement.
 export const ALLOWED_ORIGINS = new Set([
     APP_ORIGIN,
     ...(IS_PROD ? [] : [`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`]),
+    ...(DEV_LAN ? lanOrigins() : []),
 ])
 
 export const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(here, 'data'))

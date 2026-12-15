@@ -1,4 +1,8 @@
+import { useEffect, useState } from 'react'
 import './Sidebar.css'
+import UserMenu from './UserMenu'
+
+const STORAGE_KEY = 'f4l-sidebar-collapsed'
 
 const links = [
     {
@@ -59,20 +63,51 @@ const adminLink = {
 }
 
 function Sidebar({ active, isAdmin }) {
+    // Sidebar repliée (icônes seules) ou dépliée ; le choix est mémorisé dans le navigateur
+    const [collapsed, setCollapsed] = useState(() => localStorage.getItem(STORAGE_KEY) === '1')
+
+    useEffect(() => {
+        localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0')
+    }, [collapsed])
+
     return (
-        <aside className='sidebar'>
-            <a href="#/" className='sidebar-logo'>
-                <span className='sidebar-logo-mark'>4</span>
-                <h1>Fast4Learn</h1>
-            </a>
+        <aside className={`sidebar${collapsed ? ' is-collapsed' : ''}`}>
+            <div className='sidebar-header'>
+                <a href="#/" className='sidebar-logo' aria-label='Fast4Learn, accueil'>
+                    <span className='sidebar-logo-mark'>4</span>
+                    <h1 className='sidebar-label'>Fast4Learn</h1>
+                </a>
+                <button
+                    className='sidebar-toggle'
+                    onClick={() => setCollapsed(!collapsed)}
+                    aria-label={collapsed ? 'Déplier le menu' : 'Replier le menu'}
+                    aria-expanded={!collapsed}
+                    title={collapsed ? 'Déplier le menu' : 'Replier le menu'}
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <path d="M9 4v16" />
+                        <path d={collapsed ? 'm13 10 2 2-2 2' : 'm16 10-2 2 2 2'} />
+                    </svg>
+                </button>
+            </div>
             <nav className='sidebar-links'>
                 {(isAdmin ? [...links, adminLink] : links).map((link) => (
-                    <a href={link.href} key={link.label} className={link.section === active ? 'active' : ''}>
+                    <a
+                        href={link.href}
+                        key={link.label}
+                        className={link.section === active ? 'active' : ''}
+                        aria-label={collapsed ? link.label : undefined}
+                        title={collapsed ? link.label : undefined}
+                    >
                         {link.icon}
-                        <span>{link.label}</span>
+                        <span className='sidebar-label'>{link.label}</span>
                     </a>
                 ))}
             </nav>
+            <div className='sidebar-footer'>
+                <UserMenu collapsed={collapsed} />
+            </div>
         </aside>
     )
 }

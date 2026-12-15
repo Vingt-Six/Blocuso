@@ -22,6 +22,7 @@ const paths = {
     user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
     logout: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></>,
     shield: <path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6Z" />,
+    camera: <><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z" /><circle cx="12" cy="13" r="3.5" /></>,
     lock: <><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
 }
 
@@ -30,6 +31,20 @@ export function Icon({ name, size = 18 }) {
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {paths[name]}
         </svg>
+    )
+}
+
+// Photo de profil, ou première lettre du nom s'il n'y en a pas (ou si elle ne charge pas)
+export function Avatar({ user, size = 36, className = '' }) {
+    const [failedUrl, setFailedUrl] = useState(null)
+    const initial = user.name.trim().charAt(0).toUpperCase() || '?'
+    const showPhoto = user.avatarUrl && failedUrl !== user.avatarUrl
+    return (
+        <span className={`avatar ${className}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }} aria-hidden="true">
+            {showPhoto
+                ? <img src={user.avatarUrl} alt="" onError={() => setFailedUrl(user.avatarUrl)} />
+                : initial}
+        </span>
     )
 }
 

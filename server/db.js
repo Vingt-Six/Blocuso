@@ -6,8 +6,10 @@ import { DATA_DIR } from './config.js'
 export { DATA_DIR }
 export const UPLOADS_DIR = path.join(DATA_DIR, 'uploads')
 export const DB_FILE = path.join(DATA_DIR, 'db.json')
+export const AVATARS_DIR = path.join(DATA_DIR, 'avatars')
 
 fs.mkdirSync(UPLOADS_DIR, { recursive: true, mode: 0o700 })
+fs.mkdirSync(AVATARS_DIR, { recursive: true, mode: 0o700 })
 // Les droits sont aussi resserrés sur un dossier déjà existant (mkdir ne les change pas)
 fs.chmodSync(DATA_DIR, 0o700)
 fs.chmodSync(UPLOADS_DIR, 0o700)

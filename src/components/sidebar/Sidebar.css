@@ -7,6 +7,41 @@
     padding: 24px 18px;
     display: flex;
     flex-direction: column;
+    transition: width 0.25s ease-in-out, padding 0.25s ease-in-out;
+}
+
+.sidebar.is-collapsed {
+    width: 84px;
+    padding-inline: 16px;
+}
+
+/* Textes masqués quand la sidebar est repliée : seules les icônes restent */
+.sidebar-label {
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity 0.15s ease-in-out;
+}
+
+.sidebar.is-collapsed .sidebar-label {
+    opacity: 0;
+    width: 0;
+    pointer-events: none;
+}
+
+/* ---------- En-tête : logo + bouton replier ---------- */
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 36px;
+}
+
+.sidebar.is-collapsed .sidebar-header {
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
 }
 
 .sidebar-logo {
@@ -14,9 +49,14 @@
     align-items: center;
     gap: 10px;
     padding-inline: 6px;
-    margin-bottom: 36px;
     color: white;
     text-decoration: none;
+    min-width: 0;
+}
+
+.sidebar.is-collapsed .sidebar-logo {
+    padding-inline: 0;
+    gap: 0;
 }
 
 .sidebar-logo-mark {
@@ -36,6 +76,26 @@
     font-size: 19px;
     letter-spacing: 0.2px;
 }
+
+.sidebar-toggle {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    color: rgba(255, 255, 255, 0.78);
+    transition: all 0.2s ease-in-out;
+}
+
+.sidebar-toggle:hover,
+.sidebar-toggle:focus-visible {
+    color: white;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- Liens ---------- */
 
 .sidebar-links {
     display: flex;
@@ -57,6 +117,16 @@
     gap: 12px;
 }
 
+.sidebar-links a svg {
+    flex-shrink: 0;
+}
+
+.sidebar.is-collapsed .sidebar-links a {
+    padding-inline: 0;
+    justify-content: center;
+    gap: 0;
+}
+
 .sidebar-links a:hover {
     color: white;
     background-color: rgba(255, 255, 255, 0.1);
@@ -66,4 +136,131 @@
     color: var(--color-primary);
     background-color: white;
     font-weight: 600;
+}
+
+/* ---------- Bas de la sidebar : utilisateur connecté ---------- */
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.user-menu-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    color: white;
+    text-align: left;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.user-menu-trigger:hover,
+.user-menu-trigger[aria-expanded="true"] {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar.is-collapsed .user-menu-trigger {
+    justify-content: center;
+    gap: 0;
+    padding-inline: 0;
+}
+
+.user-avatar {
+    background-color: white;
+    color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.user-menu-identity {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.user-menu-trigger-name {
+    font-size: 14px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-menu-trigger-email {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- Menu utilisateur ---------- */
+
+.user-menu {
+    position: relative;
+}
+
+.user-menu-panel {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 0;
+    z-index: 50;
+    min-width: 240px;
+    color: var(--color-text);
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft-hover);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+}
+
+.user-menu-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.user-menu-name {
+    font-size: 15px;
+}
+
+.user-menu-email {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-menu-panel a,
+.user-menu-panel button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    text-decoration: none;
+    text-align: left;
+    color: var(--color-text);
+    transition: all 0.15s ease-in-out;
+}
+
+.user-menu-panel a:hover,
+.user-menu-panel button:hover,
+.user-menu-panel a:focus-visible,
+.user-menu-panel button:focus-visible {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+}
+
+/* Repliée : le menu s'ouvre à droite de l'avatar */
+.sidebar.is-collapsed .user-menu-panel {
+    bottom: 0;
+    left: calc(100% + 14px);
 }

@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { db, save, newId, UPLOADS_DIR } from './db.js'
+import { db, save, newId, UPLOADS_DIR, AVATARS_DIR } from './db.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -32,8 +32,16 @@ export function publicUser(user) {
         role: user.role,
         hasPassword: Boolean(user.passwordHash),
         google: Boolean(user.googleId),
+        // ?v= change à chaque nouvelle photo : le navigateur ne garde pas l'ancienne
+        avatarUrl: user.avatar ? `/api/account/avatar?v=${encodeURIComponent(user.avatar.file)}` : null,
         createdAt: user.createdAt,
     }
+}
+
+// Supprime le fichier de la photo de profil (le nom vient du serveur, jamais du client)
+export function removeAvatarFile(user) {
+    if (!user.avatar?.file) return
+    fs.rmSync(path.join(AVATARS_DIR, path.basename(user.avatar.file)), { force: true })
 }
 
 export function findUserByEmail(email) {
@@ -64,6 +72,8 @@ export function adminCount() {
 // Supprime un utilisateur et tout ce qui lui appartient (données + fichiers importés)
 export function purgeUser(userId) {
     const courseIds = db.courses.filter((c) => c.userId === userId).map((c) => c.id)
+    const user = db.users.find((u) => u.id === userId)
+    if (user) removeAvatarFile(user)
     db.users = db.users.filter((u) => u.id !== userId)
     db.sessions = db.sessions.filter((s) => s.userId !== userId)
     db.courses = db.courses.filter((c) => c.userId !== userId)

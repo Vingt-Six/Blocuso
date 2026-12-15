@@ -90,6 +90,13 @@ export const uploadLimiter = limiter({
     message: "Tu as importé beaucoup de cours en peu de temps. Réessaie dans un moment.",
 })
 
+export const avatarLimiter = limiter({
+    windowMs: 60 * MINUTE,
+    limit: 20,
+    keyGenerator: (req) => `user:${req.user.id}`,
+    message: 'Tu as changé de photo trop souvent. Réessaie dans un moment.',
+})
+
 // Protège les crédits de l'API Claude : quota de générations par utilisateur…
 // (quota réduit pour les comptes de moins de 24 h : limite l'intérêt de créer des comptes jetables)
 const DAY = 24 * 60 * MINUTE

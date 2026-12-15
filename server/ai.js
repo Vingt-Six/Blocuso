@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { randomInt } from 'node:crypto'
 import path from 'node:path'
 import Anthropic from '@anthropic-ai/sdk'
 import { extractDocxText } from './docx.js'
@@ -119,6 +120,14 @@ export const EXAM_TYPES = {
     },
 }
 
+// Règles anti-triche pour les QCM : sans elles, la bonne réponse est souvent
+// la plus longue ou la plus détaillée, et on la devine sans connaître le cours.
+const QCM_RULES = `Pour chaque question "qcm" :
+- Les 4 propositions ont à peu près la même longueur (même nombre de mots, à quelques mots près), la même structure grammaticale et le même niveau de détail.
+- La bonne réponse ne doit jamais se repérer à sa forme : ni plus longue, ni plus précise, ni plus nuancée, ni la seule à reprendre les mots de l'énoncé.
+- Les distracteurs sont plausibles, tirés de notions réelles du cours, et rédigés avec autant de soin que la bonne réponse.
+- Pas de "toutes les réponses", "aucune de ces réponses", ni de propositions absurdes qu'on élimine d'office.`
+
 const DIFFICULTY = {
     facile: 'Niveau facile : définitions et notions essentielles, formulations directes.',
     moyen: 'Niveau moyen : compréhension et application des notions, pas seulement la mémorisation.',
@@ -159,7 +168,8 @@ export async function generateExam(course, { type, count, difficulty }) {
             type: 'text',
             text: `Crée un entraînement de exactement ${count} questions à partir de ce cours.
 ${EXAM_TYPES[type].instructions}
-${DIFFICULTY[difficulty]}`,
+${DIFFICULTY[difficulty]}
+${type === 'qcm' || type === 'examen_blanc' ? QCM_RULES : ''}`,
         },
     ]
     const result = await generateJson({ content, schema: EXAM_SCHEMA })
@@ -167,10 +177,26 @@ ${DIFFICULTY[difficulty]}`,
 }
 
 function cleanQuestion(q) {
-    if (q.type === 'qcm' && (q.correct_index < 0 || q.correct_index >= q.options.length)) {
+    if (q.type !== 'qcm') return q
+    if (q.correct_index < 0 || q.correct_index >= q.options.length) {
         q.correct_index = 0
     }
-    return q
+    return shuffleOptions(q)
+}
+
+// Mélange les propositions d'un QCM : la bonne réponse n'est jamais
+// toujours à la même place (l'IA a tendance à la mettre en A ou en B).
+export function shuffleOptions(q) {
+    const order = q.options.map((_, i) => i)
+    for (let i = order.length - 1; i > 0; i--) {
+        const j = randomInt(i + 1)
+        ;[order[i], order[j]] = [order[j], order[i]]
+    }
+    return {
+        ...q,
+        options: order.map((i) => q.options[i]),
+        correct_index: order.indexOf(q.correct_index),
+    }
 }
 
 // ---------- Correction des questions ouvertes ----------

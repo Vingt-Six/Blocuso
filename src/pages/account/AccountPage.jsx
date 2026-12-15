@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import './AccountPage.css'
-import { api, authErrorMessage } from '../../api'
+import { api, authErrorMessage, prepareAvatar } from '../../api'
 import { useAuth } from '../../auth/context'
-import { ErrorBanner, Icon } from '../../components/ui/ui'
+import { Avatar, ErrorBanner, Icon } from '../../components/ui/ui'
 import PasswordField from '../../components/ui/PasswordField'
 
 function SuccessBanner({ message }) {
@@ -91,6 +91,62 @@ function PasswordPrompt({ title, message, confirmLabel, busy, error, onConfirm, 
     )
 }
 
+function AvatarPicker() {
+    const { user, setUser } = useAuth()
+    const inputRef = useRef(null)
+    const [state, run] = useAction()
+
+    function handleFile(e) {
+        const file = e.target.files?.[0]
+        e.target.value = '' // permet de rechoisir la même photo
+        if (!file) return
+        run(async () => {
+            if (!file.type.startsWith('image/')) throw new Error('Choisis une image (JPG, PNG ou WebP).')
+            const blob = await prepareAvatar(file)
+            const { user: updated } = await api.uploadAvatar(blob)
+            setUser(updated)
+        }, 'Ta photo de profil a été mise à jour.')
+    }
+
+    function handleRemove() {
+        run(async () => {
+            const { user: updated } = await api.removeAvatar()
+            setUser(updated)
+        }, 'Ta photo de profil a été retirée.')
+    }
+
+    return (
+        <div className='avatar-picker'>
+            <button
+                type="button"
+                className='avatar-picker-preview'
+                onClick={() => inputRef.current?.click()}
+                disabled={state.busy}
+                aria-label={user.avatarUrl ? 'Changer la photo de profil' : 'Ajouter une photo de profil'}
+            >
+                <Avatar user={user} size={84} />
+                <span className='avatar-picker-badge'><Icon name="camera" size={16} /></span>
+            </button>
+            <div className='avatar-picker-body'>
+                <div className='avatar-picker-actions'>
+                    <button type="button" className='btn btn-soft btn-sm' onClick={() => inputRef.current?.click()} disabled={state.busy}>
+                        {state.busy ? 'Envoi…' : user.avatarUrl ? 'Changer la photo' : 'Ajouter une photo'}
+                    </button>
+                    {user.avatarUrl && (
+                        <button type="button" className='btn btn-ghost btn-sm' onClick={handleRemove} disabled={state.busy}>
+                            Retirer
+                        </button>
+                    )}
+                </div>
+                <p className='panel-sub'>JPG, PNG ou WebP. Sans photo, c'est la première lettre de ton nom qui s'affiche.</p>
+                <ErrorBanner error={state.error} />
+                <SuccessBanner message={state.success} />
+            </div>
+            <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp,image/*" hidden onChange={handleFile} />
+        </div>
+    )
+}
+
 function ProfileSection() {
     const { user, setUser } = useAuth()
     const [name, setName] = useState(user.name)
@@ -110,6 +166,7 @@ function ProfileSection() {
                 <h2 className='panel-title'>Profil</h2>
                 <p className='panel-sub'>Ton nom apparaît dans l'application.</p>
             </div>
+            <AvatarPicker />
             <form className='account-form' onSubmit={handleSubmit}>
                 <div className='field'>
                     <label className='field-label' htmlFor="account-name">Prénom ou pseudo</label>

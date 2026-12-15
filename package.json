@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n web,api -c magenta,cyan \"vite\" \"npm:server\"",
+    "dev:mobile": "concurrently -k -n web,api -c magenta,cyan \"vite --host\" \"npm:server:mobile\"",
     "server": "node --watch --env-file-if-exists=.env server/index.js",
+    "server:mobile": "DEV_LAN=1 node --watch --env-file-if-exists=.env server/index.js",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",

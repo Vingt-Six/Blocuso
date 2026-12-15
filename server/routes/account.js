@@ -1,12 +1,16 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
 import { Router } from 'express'
-import { save } from '../db.js'
+import multer from 'multer'
+import { save, AVATARS_DIR } from '../db.js'
 import { GOOGLE } from '../config.js'
 import { HttpError, route } from '../http.js'
 import { hashPassword, verifyPassword, validatePassword } from '../auth/password.js'
 import { revokeUserSessions, clearSessionCookie } from '../auth/sessions.js'
 import { startGoogleFlow } from '../auth/google.js'
-import { passwordCheckLimiter, googleStartLimiter } from '../limits.js'
-import { publicUser, cleanName, validateName, purgeUser, adminCount } from '../users.js'
+import { passwordCheckLimiter, googleStartLimiter, avatarLimiter } from '../limits.js'
+import { publicUser, cleanName, validateName, purgeUser, adminCount, removeAvatarFile } from '../users.js'
 
 const router = Router()
 
@@ -34,6 +38,73 @@ router.patch('/', (req, res) => {
     const invalid = validateName(name)
     if (invalid) throw new HttpError(400, invalid)
     req.user.name = name
+    save()
+    res.json({ user: publicUser(req.user) })
+})
+
+// ---------- Photo de profil ----------
+
+const AVATAR_MAX_SIZE = 2 * 1024 * 1024
+const avatarUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: AVATAR_MAX_SIZE, files: 1, fields: 0 },
+})
+
+// Le type est déduit du contenu réel du fichier, pas de son nom ni de ce qu'annonce le navigateur.
+// Pas de SVG ni de GIF : seulement des images « simples ».
+const AVATAR_TYPES = [
+    { ext: 'png', mime: 'image/png', test: (b) => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
+    { ext: 'jpg', mime: 'image/jpeg', test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+    { ext: 'webp', mime: 'image/webp', test: (b) => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP' },
+]
+const MIME_BY_EXT = Object.fromEntries(AVATAR_TYPES.map((t) => [t.ext, t.mime]))
+
+function checkAvatarSize(req, res, next) {
+    const length = Number(req.get('content-length'))
+    if (!Number.isFinite(length) || length <= 0) throw new HttpError(411, "Taille de l'envoi inconnue.")
+    if (length > AVATAR_MAX_SIZE + 64 * 1024) throw new HttpError(413, 'Photo trop lourde (2 Mo max).')
+    next()
+}
+
+function receiveAvatar(req, res, next) {
+    avatarUpload.single('avatar')(req, res, (err) => {
+        if (err instanceof multer.MulterError) {
+            return next(new HttpError(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400, err.code === 'LIMIT_FILE_SIZE' ? 'Photo trop lourde (2 Mo max).' : 'Envoi de la photo invalide.'))
+        }
+        next(err)
+    })
+}
+
+router.get('/avatar', (req, res) => {
+    const file = req.user.avatar?.file
+    const filePath = file && path.join(AVATARS_DIR, path.basename(file))
+    if (!filePath || !fs.existsSync(filePath)) throw new HttpError(404, 'Pas de photo de profil.')
+    res.set({
+        'Content-Type': MIME_BY_EXT[path.extname(file).slice(1)] ?? 'application/octet-stream',
+        'Content-Disposition': 'inline; filename="avatar"',
+        // L'URL change à chaque nouvelle photo : le navigateur peut la garder (en privé uniquement)
+        'Cache-Control': 'private, max-age=31536000, immutable',
+    })
+    res.send(fs.readFileSync(filePath))
+})
+
+router.post('/avatar', checkAvatarSize, avatarLimiter, receiveAvatar, (req, res) => {
+    const buffer = req.file?.buffer
+    if (!buffer?.length) throw new HttpError(400, 'Aucune photo reçue.')
+    const type = AVATAR_TYPES.find((t) => t.test(buffer))
+    if (!type) throw new HttpError(400, 'Format non pris en charge : utilise une image PNG, JPG ou WebP.')
+
+    const file = `${req.user.id}-${crypto.randomBytes(8).toString('hex')}.${type.ext}`
+    fs.writeFileSync(path.join(AVATARS_DIR, file), buffer, { mode: 0o600 })
+    removeAvatarFile(req.user)
+    req.user.avatar = { file, updatedAt: new Date().toISOString() }
+    save()
+    res.json({ user: publicUser(req.user) })
+})
+
+router.delete('/avatar', (req, res) => {
+    removeAvatarFile(req.user)
+    delete req.user.avatar
     save()
     res.json({ user: publicUser(req.user) })
 })

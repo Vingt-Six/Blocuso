@@ -6,7 +6,51 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Google Sans';
+  src: url('./assets/fonts/google-sans/GoogleSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  src: url('./assets/fonts/google-sans/GoogleSans-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  src: url('./assets/fonts/google-sans/GoogleSans-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  src: url('./assets/fonts/google-sans/GoogleSans-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  src: url('./assets/fonts/google-sans/GoogleSans-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
+  /* Typographie : police « titre » pour les gros titres, Google Sans pour tout le texte */
+  --font-display: 'Indelible', 'Google Sans', sans-serif;
+  --font-body: 'Google Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
   /* Palette */
   --color-bg: #ECF0FC;
   --color-primary: #665FAF;
@@ -41,9 +85,22 @@ html, body, #root {
 }
 
 body {
-  font-family: 'Indelible', sans-serif;
+  font-family: var(--font-body);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+.stat-value {
+  font-family: var(--font-display);
+}
+
+/* Les textes longs (questions, titres de cartes) restent lisibles */
+h3,
+.question-text {
+  font-family: var(--font-body);
+  font-weight: 600;
 }
 
 button,

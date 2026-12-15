@@ -4,7 +4,7 @@ import express from 'express'
 import helmet from 'helmet'
 import multer from 'multer'
 import Anthropic from '@anthropic-ai/sdk'
-import { PORT, IS_PROD, APP_URL, DIST_DIR, TRUST_PROXY, GOOGLE } from './config.js'
+import { PORT, IS_PROD, APP_URL, DIST_DIR, TRUST_PROXY, GOOGLE, DEV_LAN, ALLOWED_ORIGINS } from './config.js'
 import { HttpError } from './http.js'
 import { loadSession, purgeExpiredSessions } from './auth/sessions.js'
 import { initDummyHash } from './auth/password.js'
@@ -86,7 +86,7 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 
     console.error(err)
     if (err instanceof Anthropic.AuthenticationError) {
-        return res.status(500).json({ error: 'Clé API Anthropic invalide ou manquante (voir le fichier .env).' })
+        return res.status(500).json({ error: "Clé API Anthropic refusée par Anthropic (clé invalide, révoquée ou mal copiée) : remplace ANTHROPIC_API_KEY dans le fichier .env puis relance le serveur." })
     }
     if (err instanceof Anthropic.RateLimitError) {
         return res.status(429).json({ error: "Trop de demandes à l'IA, réessaie dans une minute." })
@@ -111,6 +111,10 @@ watchAdminRequests()
 app.listen(PORT, () => {
     writePidFile()
     console.log(`API Fast4Learn sur http://localhost:${PORT}`)
+    if (DEV_LAN) {
+        const phone = [...ALLOWED_ORIGINS].filter((o) => !/localhost|127\.0\.0\.1/.test(o))
+        console.log(`📱 Sur ton téléphone (même Wi-Fi) : ${phone.join('  ou  ') || 'aucune adresse réseau trouvée'}`)
+    }
     if (!process.env.ANTHROPIC_API_KEY) {
         console.warn('⚠️  ANTHROPIC_API_KEY absente : ajoute-la dans le fichier .env pour activer la génération.')
     }
