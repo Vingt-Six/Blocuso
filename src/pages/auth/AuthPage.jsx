@@ -7,7 +7,7 @@ import PasswordField from '../../components/ui/PasswordField'
 import { Logo } from '../../components/ui/Logo'
 
 const features = [
-    { icon: 'sparkle', text: "L'IA transforme ton cours en QCM, examens blancs et flashcards" },
+    { icon: 'write', text: "L'IA transforme ton cours en QCM, examens blancs et flashcards" },
     { icon: 'check', text: 'Correction détaillée et suivi de tes points faibles' },
     { icon: 'lock', text: 'Tes cours restent privés, liés à ton compte' },
 ]

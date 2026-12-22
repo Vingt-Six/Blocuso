@@ -1,122 +1,52 @@
-.upload {
-    margin-top: 32px;
-    width: 100%;
-    max-width: 560px;
+.upload { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+
+.upload-box {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    min-height: 220px;
+    cursor: pointer;
+}
+
+.upload-box .f-objet { width: 96px; height: 96px; }
+.upload-box-title { font-size: 23px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.upload-box-sub { max-width: 26em; margin: 8px 0 18px; font-size: 15px; line-height: 1.5; }
+
+.upload-box:hover .btn { background-color: var(--color-primary-dark); }
+.upload-box:is(:hover, .dragging) .f-trombone .f-move { transform: translateY(-9px) rotate(-8deg); }
+.upload-box:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -6px; }
+
+/* Fichier au-dessus de la feuille : elle devient citron */
+.upload-box.dragging { background-color: var(--lime); }
+.upload-box.dragging * { pointer-events: none; }
+
+.upload-selected {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    text-align: left;
-}
-
-.upload-box {
-    width: 100%;
-    cursor: pointer;
-    text-align: center;
-    background-color: var(--color-card);
-    border: 2px dashed var(--color-primary-light);
+    padding: 16px 18px;
     border-radius: var(--radius-lg);
-    padding: 36px 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    box-shadow: var(--shadow-soft);
-    transition: all 0.2s ease-in-out;
+    background-color: white;
 }
 
-.upload-box:hover,
-.upload-box:focus-visible,
-.upload-box.dragging {
-    box-shadow: var(--shadow-soft-hover);
-    border-color: var(--color-primary);
-}
-
-.upload-box-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background-color: var(--color-primary-soft);
-    color: var(--color-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 16px;
-}
-
-.upload-box-title {
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.upload-box-sub {
-    margin-top: 4px;
-    font-size: 13px;
-    color: var(--color-text-muted);
-}
-
-.upload-box-btn {
-    margin-top: 20px;
-    background-color: var(--color-primary);
-    color: white;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 12px 24px;
-    border-radius: 999px;
-    transition: all 0.2s ease-in-out;
-}
-
-.upload-box:hover .upload-box-btn {
-    background-color: var(--color-primary-dark);
-}
-
-.upload-box.dragging {
-    background-color: var(--color-primary-soft);
-    transform: scale(1.01);
-}
-
-.upload-selected {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.upload-files {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
+.upload-files { list-style: none; }
 
 .upload-files li {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 14px;
-    padding: 4px 4px 4px 8px;
-    color: var(--color-primary);
+    padding: 6px 0;
+    font-size: 15px;
+    border-bottom: 1px solid #D5DBF3;
 }
 
-.upload-file-name {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--color-text);
-}
+.upload-file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-files .muted { font-size: 13px; }
+.upload-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.upload-actions .input { flex: 1 1 200px; }
 
-.upload-files .muted {
-    font-size: 12px;
-}
-
-.upload-actions {
-    display: flex;
-    gap: 10px;
-}
-
-.upload-actions .input {
-    flex: 1;
+@media (max-width: 720px) {
+    .upload-box { align-items: flex-start; gap: 14px; }
+    .upload-box .f-objet { width: 52px; height: 52px; }
+    .upload-box-title { font-size: 20px; }
 }

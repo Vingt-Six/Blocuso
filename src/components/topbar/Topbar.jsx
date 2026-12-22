@@ -1,6 +1,7 @@
 import './Topbar.css'
 import { navigate } from '../../router'
 import { useAuth } from '../../auth/context'
+import { Icon } from '../ui/Icones'
 
 function Topbar({ title }) {
     const { user } = useAuth()
@@ -14,22 +15,13 @@ function Topbar({ title }) {
 
     return (
         <header className='topbar'>
-            <div>
-                <p className='topbar-eyebrow'>Bon retour {firstName} 👋</p>
-                <h2>{title ?? "Qu'est-ce qu'on révise aujourd'hui ?"}</h2>
-            </div>
-
-            <div className='topbar-actions'>
-                <form className='topbar-search' onSubmit={handleSearch} role="search">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="m21 21-4.3-4.3" />
-                    </svg>
-                    <input type="text" name="q" placeholder="Rechercher un cours..." />
-                </form>
-            </div>
+            <h1>{title ?? `Salut ${firstName}, on révise quoi ?`}</h1>
+            <form className='topbar-search' onSubmit={handleSearch} role="search">
+                <Icon name="search" />
+                <input type="search" name="q" placeholder="Chercher un cours" aria-label="Chercher un cours" />
+            </form>
         </header>
     )
 }
 
-export default Topbar;
+export default Topbar

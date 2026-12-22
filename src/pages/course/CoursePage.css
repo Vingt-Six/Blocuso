@@ -10,10 +10,10 @@
     gap: 8px;
 }
 
-.course-title h1 {
-    font-size: 30px;
-    line-height: 1.2;
-}
+.course-title h1 { font-size: 32px; line-height: 1.15; overflow-wrap: anywhere; }
+
+/* Rappel de la couverture du cahier */
+.course-header { padding-left: 20px; border-left: 12px solid var(--couv); }
 
 .course-title-form {
     max-width: 520px;
@@ -31,16 +31,7 @@
     font-size: 13px;
 }
 
-.course-file {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    color: var(--color-primary-dark);
-    padding: 5px 12px;
-    border-radius: 999px;
-}
+.course-file { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; font-weight: 600; }
 
 .course-grid {
     display: grid;
@@ -49,44 +40,36 @@
     align-items: start;
 }
 
-.type-grid {
-    margin-top: 20px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px;
-}
+.type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 4px; margin-top: 22px; }
 
 .type-card {
-    text-align: left;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
-    padding: 14px;
+    padding: 14px 10px;
+    text-align: left;
+    border: 2px solid transparent;
     border-radius: var(--radius-md);
-    border: 1.5px solid var(--color-border);
-    background-color: var(--color-card);
-    transition: all 0.2s ease-in-out;
+    transition: border-color 0.15s;
 }
 
-.type-card:hover {
-    border-color: var(--color-primary-light);
-}
-
-.type-card.active {
-    border-color: var(--color-primary);
-    background-color: var(--color-primary-soft);
-}
+.f-specimen { width: 72px; height: 48px; margin-bottom: 6px; overflow: visible; transition: transform 0.35s var(--sortie); }
+.type-card:hover .f-specimen { transform: rotate(-4deg) scale(1.06); }
+.type-card.active { border-color: var(--ink); }
+.type-card:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
 .type-card-label {
+    padding: 0 3px;
+    margin-left: -3px;
     font-size: 15px;
-    color: var(--color-text);
+    font-weight: 600;
+    background: linear-gradient(var(--lime), var(--lime)) no-repeat 0 60% / 0 80%;
+    transition: background-size 0.3s var(--sortie);
 }
 
-.type-card-desc {
-    font-size: 12px;
-    line-height: 1.4;
-    color: var(--color-text-muted);
-}
+.type-card.active .type-card-label { background-size: 100% 80%; }
+.type-card-desc { font-size: 13px; line-height: 1.4; color: var(--color-text-muted); }
 
 .exam-options {
     margin-top: 24px;
@@ -156,9 +139,17 @@
 }
 
 .course-generate {
-    margin-top: 28px;
-    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid #D5DBF3;
 }
+
+.course-generate p { flex: 1 1 220px; font-size: 17px; font-weight: 600; line-height: 1.4; }
 
 .flashcards-panel {
     display: flex;
@@ -171,21 +162,34 @@
     margin-bottom: -10px;
 }
 
-.flashcards-panel.highlight {
-    border-color: var(--color-primary);
-    box-shadow: var(--shadow-soft-hover);
+.flashcards-panel.highlight { border: 2px solid var(--ink); }
+
+/* Petite pile de cartes, à la couleur du cours */
+.pile-dessin { position: relative; width: 96px; height: 70px; margin: 4px 0 8px 8px; }
+
+.pile-dessin span {
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    border: 2px solid var(--couv);
+    background-color: white;
+    transition: transform 0.35s var(--sortie);
 }
 
-.flashcards-panel-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-sm);
-    background-color: var(--color-primary-soft);
-    color: var(--color-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.pile-dessin span:nth-child(1) { transform: rotate(-9deg); }
+.pile-dessin span:nth-child(2) { transform: rotate(6deg); }
+
+.pile-dessin span:nth-child(3) {
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 26px;
+    color: white;
+    background-color: var(--couv);
 }
+
+:is(.flashcards-panel, .deck-card):hover .pile-dessin span:nth-child(1) { transform: rotate(-17deg) translateX(-8px); }
+:is(.flashcards-panel, .deck-card):hover .pile-dessin span:nth-child(2) { transform: rotate(14deg) translateX(8px); }
 
 .flashcards-panel-actions {
     display: flex;
@@ -193,22 +197,9 @@
     gap: 10px;
 }
 
-.exam-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.exam-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 14px 18px;
-}
+/* Liste de copies : des lignes, pas des cartes */
+.exam-list { list-style: none; border-top: 2px solid var(--ink); }
+.exam-row { display: flex; align-items: center; gap: 16px; padding: 14px 4px; border-bottom: 1px solid #C3CAEA; }
 
 .exam-row-main {
     flex: 1;
@@ -219,33 +210,23 @@
 }
 
 .exam-row-title {
-    font-size: 15px;
+    font-size: 16px;
+    font-weight: 600;
 }
 
 .exam-row-meta {
-    font-size: 12px;
+    font-size: 14px;
+    line-height: 1.4;
     color: var(--color-text-muted);
-}
-
-.score-pill {
-    font-size: 12px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    white-space: nowrap;
-}
-
-.score-pill.good {
-    background-color: var(--color-success-soft);
-    color: var(--color-success);
-}
-
-.score-pill.bad {
-    background-color: var(--color-danger-soft);
-    color: var(--color-danger);
 }
 
 @media (max-width: 960px) {
     .course-grid {
         grid-template-columns: 1fr;
     }
+}
+
+@media (max-width: 560px) {
+    .exam-row { flex-wrap: wrap; gap: 8px 12px; }
+    .exam-row-main { flex-basis: 100%; }
 }

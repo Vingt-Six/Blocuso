@@ -59,24 +59,6 @@
     gap: 0;
 }
 
-.sidebar-logo-mark {
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-sm);
-    background-color: white;
-    color: var(--color-primary);
-    font-size: 18px;
-}
-
-.sidebar-logo h1 {
-    font-size: 19px;
-    letter-spacing: 0.2px;
-}
-
 .sidebar-toggle {
     width: 36px;
     height: 36px;
@@ -95,48 +77,38 @@
     background-color: rgba(255, 255, 255, 0.1);
 }
 
-/* ---------- Liens ---------- */
+/* ---------- Liens : des intercalaires, l'onglet actif rejoint la page ---------- */
 
-.sidebar-links {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
+.sidebar-links { display: flex; flex-direction: column; gap: 4px; margin-right: -18px; }
 
 .sidebar-links a {
-    text-decoration: none;
-    border-radius: var(--radius-sm);
-    padding-inline: 14px;
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 15px;
-    transition: all 0.2s ease-in-out;
-    width: 100%;
-    height: 46px;
+    --o1: white;
     display: flex;
     align-items: center;
     gap: 12px;
-}
-
-.sidebar-links a svg {
-    flex-shrink: 0;
-}
-
-.sidebar.is-collapsed .sidebar-links a {
-    padding-inline: 0;
-    justify-content: center;
-    gap: 0;
-}
-
-.sidebar-links a:hover {
+    height: 52px;
+    padding-inline: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
     color: white;
-    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 12px 0 0 12px;
+    transition: background-color 0.15s;
 }
+
+.f-onglet { flex-shrink: 0; width: 30px; height: 30px; overflow: visible; transition: transform 0.35s var(--sortie); }
+.sidebar-links a:hover .f-onglet { transform: rotate(-8deg) scale(1.08); }
+.sidebar-links a:not(.active):hover { background-color: var(--color-primary-dark); }
+.sidebar-links a:focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
 
 .sidebar-links a.active {
-    color: var(--color-primary);
-    background-color: white;
-    font-weight: 600;
+    --o1: var(--color-primary);
+    color: var(--ink);
+    background-color: var(--color-bg);
 }
+
+.sidebar.is-collapsed .sidebar-links { margin-right: -16px; }
+.sidebar.is-collapsed .sidebar-links a { gap: 0; padding-inline: 11px; }
 
 /* ---------- Bas de la sidebar : utilisateur connecté ---------- */
 
@@ -263,4 +235,46 @@
 .sidebar.is-collapsed .user-menu-panel {
     bottom: 0;
     left: calc(100% + 14px);
+}
+
+/* ---------- Téléphone : le menu passe en bas de l'écran ---------- */
+
+@media (max-width: 720px) {
+    #root:has(> .sidebar) { flex-direction: column-reverse; height: 100dvh; }
+
+    .sidebar,
+    .sidebar.is-collapsed {
+        flex-direction: row;
+        align-items: stretch;
+        width: 100%;
+        height: auto;
+        padding: 0 8px env(safe-area-inset-bottom);
+    }
+
+    .sidebar-header { display: none; }
+
+    .sidebar-links,
+    .sidebar.is-collapsed .sidebar-links { flex: 1; flex-direction: row; justify-content: space-around; margin-right: 0; }
+
+    .sidebar-links a,
+    .sidebar.is-collapsed .sidebar-links a {
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        height: 62px;
+        padding: 0;
+        border-radius: 0 0 12px 12px;
+    }
+
+    .sidebar-links .sidebar-label,
+    .sidebar.is-collapsed .sidebar-links .sidebar-label { width: auto; opacity: 1; font-size: 11px; }
+    .f-onglet { width: 26px; height: 26px; }
+
+    .sidebar .user-menu-identity { position: absolute; width: 1px; opacity: 0; }
+
+    .sidebar-footer { margin: 0; padding: 4px 0 0 6px; border: 0; }
+
+    .user-menu-panel,
+    .sidebar.is-collapsed .user-menu-panel { left: auto; right: 0; bottom: calc(100% + 12px); }
 }

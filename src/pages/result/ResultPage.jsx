@@ -2,8 +2,8 @@ import { useState } from 'react'
 import './ResultPage.css'
 import { api } from '../../api'
 import { useFetch } from '../../hooks/useFetch'
-import { QUESTION_LABELS } from '../../labels'
-import { ErrorBanner, Icon, PageLoading } from '../../components/ui/ui'
+import { formatPoints, QUESTION_LABELS } from '../../labels'
+import { ErrorBanner, Icon, NoteRonde, PageLoading } from '../../components/ui/ui'
 
 function verdict(percent) {
     if (percent >= 85) return 'Excellent, tu maîtrises ce cours !'
@@ -12,22 +12,9 @@ function verdict(percent) {
     return 'Ce cours mérite une nouvelle révision, tu vas y arriver.'
 }
 
-function ScoreRing({ percent }) {
-    const r = 54
-    const circumference = 2 * Math.PI * r
-    return (
-        <svg className='score-ring' width="140" height="140" viewBox="0 0 140 140" role="img" aria-label={`Score : ${percent} %`}>
-            <circle cx="70" cy="70" r={r} fill="none" stroke="var(--color-primary-soft)" strokeWidth="12" />
-            <circle
-                cx="70" cy="70" r={r} fill="none"
-                stroke="var(--color-primary)" strokeWidth="12" strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={circumference * (1 - percent / 100)}
-                transform="rotate(-90 70 70)"
-            />
-            <text x="70" y="78" textAnchor="middle" fontSize="28" fill="var(--color-text)">{percent}%</text>
-        </svg>
-    )
+// Note sur 20, au demi-point près
+function formatGrade(percent) {
+    return String(Math.round(percent / 2.5) / 2).replace('.', ',')
 }
 
 function formatAnswer(question, answer) {
@@ -70,14 +57,14 @@ function ResultPage({ id }) {
         <div className='page'>
             <a href={`#/cours/${attempt.courseId}`} className='page-back'><Icon name="back" size={16} /> {attempt.courseTitle ?? 'Retour au cours'}</a>
 
-            <section className='result-hero panel'>
-                <ScoreRing percent={attempt.percent} />
+            <section className='feuille result-hero'>
+                <NoteRonde percent={attempt.percent}>{formatGrade(attempt.percent)}/20</NoteRonde>
                 <div className='result-hero-text'>
-                    <p className='exam-type'>{exam.typeLabel} · {exam.title}</p>
+                    <p className='exam-type'>{exam.title}</p>
                     <h1>{verdict(attempt.percent)}</h1>
                     <p className='muted'>
-                        {attempt.points} / {attempt.total} points
-                        {attempt.durationSeconds ? ` · en ${Math.round(attempt.durationSeconds / 60)} min` : ''}
+                        {formatPoints(attempt.points)} points sur {attempt.total}, soit {attempt.percent} %
+                        {attempt.durationSeconds ? `, en ${Math.max(1, Math.round(attempt.durationSeconds / 60))} min` : ''}
                     </p>
                     <div className='result-actions'>
                         <a className='btn btn-primary' href={`#/examen/${exam.id}`}><Icon name="rotate" size={16} /> Refaire ce test</a>
@@ -87,9 +74,9 @@ function ResultPage({ id }) {
             </section>
 
             {topics.length > 1 && (
-                <section className='panel'>
-                    <h2 className='panel-title'>Par notion</h2>
-                    <p className='panel-sub'>Les notions où tu as perdu le plus de points apparaissent en premier.</p>
+                <section>
+                    <h2 className='section-title'>Notion par notion</h2>
+                    <p className='panel-sub'>Ce qui t'a coûté le plus de points est en haut.</p>
                     <ul className='topic-list'>
                         {topics.map((t) => (
                             <li key={t.topic}>
@@ -111,7 +98,7 @@ function ResultPage({ id }) {
                     </div>
                 </div>
 
-                {shown.length === 0 && <div className='empty-state'>Aucune erreur, bravo ! 🎉</div>}
+                {shown.length === 0 && <div className='empty-state'>Aucune erreur, bravo !</div>}
 
                 <ol className='review-list'>
                     {shown.map(({ q, r, i }) => {

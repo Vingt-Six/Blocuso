@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import './Flashcards.css'
 import { api } from '../../api'
+import { courseColor } from '../../labels'
 import { useFetch } from '../../hooks/useFetch'
+import { useJeter } from '../../hooks/useJeter'
 import { AiLoader, ConfirmModal, ErrorBanner, Icon, PageLoading } from '../../components/ui/ui'
 
 const GENERATE_STEPS = [
@@ -28,14 +30,14 @@ function FlashcardsPage({ courseId }) {
     }
 
     return (
-        <div className='page'>
+        <div className='page' style={{ '--couv': courseColor(courseId) }}>
             <a href={`#/cours/${courseId}`} className='page-back'><Icon name="back" size={16} /> {course.data.title}</a>
 
             <header className='fc-header'>
                 <div>
                     <h1>Flashcards</h1>
                     <p className='muted'>
-                        {cards.data.length} cartes · {mastered} acquise{mastered > 1 ? 's' : ''}
+                        {cards.data.length} carte{cards.data.length > 1 ? 's' : ''}, dont {mastered} acquise{mastered > 1 ? 's' : ''}
                     </p>
                 </div>
                 <div className='segmented'>
@@ -104,6 +106,9 @@ function StudyMode({ cards, onUpdate, onManage }) {
         }
     }
 
+    // La carte se jette à droite (je savais) ou à gauche (à revoir) une fois retournée
+    const { jeter, onTap, dragging, intent, style, handlers } = useJeter((direction) => answer(direction > 0), { enabled: flipped })
+
     // Raccourcis clavier : espace pour retourner, ← à revoir, → je savais
     useEffect(() => {
         function onKey(e) {
@@ -111,8 +116,8 @@ function StudyMode({ cards, onUpdate, onManage }) {
             if (e.key === ' ') {
                 e.preventDefault()
                 setFlipped((f) => !f)
-            } else if (flipped && e.key === 'ArrowRight') answer(true)
-            else if (flipped && e.key === 'ArrowLeft') answer(false)
+            } else if (flipped && e.key === 'ArrowRight') jeter(1)
+            else if (flipped && e.key === 'ArrowLeft') jeter(-1)
         }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
@@ -121,7 +126,7 @@ function StudyMode({ cards, onUpdate, onManage }) {
     if (deck.length === 0) {
         return (
             <div className='empty-state'>
-                Toutes tes cartes sont acquises 🎉
+                Toutes tes cartes sont acquises. Bien joué !
                 <button className='btn btn-primary' onClick={() => restart('all')}>Tout réviser quand même</button>
             </div>
         )
@@ -133,7 +138,7 @@ function StudyMode({ cards, onUpdate, onManage }) {
             <div className='study-done panel'>
                 <h2>Session terminée !</h2>
                 <p className='muted'>
-                    {tally.known} carte{tally.known > 1 ? 's' : ''} sue{tally.known > 1 ? 's' : ''} · {tally.again} à revoir
+                    {tally.known} carte{tally.known > 1 ? 's' : ''} sue{tally.known > 1 ? 's' : ''}, {tally.again} à revoir.
                 </p>
                 <div className='study-done-actions'>
                     {toReview.length > 0 && (
@@ -162,9 +167,15 @@ function StudyMode({ cards, onUpdate, onManage }) {
 
             <div className='study-progress'><div style={{ transform: `scaleX(${index / deck.length})` }} /></div>
 
+            <div className='study-pile'>
+            {deck.length - index > 2 && <span className='study-under study-under-2' />}
+            {deck.length - index > 1 && <span className='study-under' />}
             <button
-                className={`flashcard ${flipped ? 'flipped' : ''}`}
-                onClick={() => setFlipped(!flipped)}
+                key={`${card.id}-${index}`}
+                className={`flashcard ${flipped ? 'flipped' : ''} ${dragging ? 'is-dragging' : ''}`}
+                style={style}
+                {...handlers}
+                onClick={onTap(() => setFlipped(!flipped))}
                 aria-label={flipped ? 'Voir le recto' : 'Voir la réponse'}
             >
                 <div className='flashcard-inner'>
@@ -176,15 +187,17 @@ function StudyMode({ cards, onUpdate, onManage }) {
                     <div className='flashcard-face flashcard-back'>
                         {card.topic && <span className='flashcard-topic'>{card.topic}</span>}
                         <p>{card.back}</p>
+                        <span className='flashcard-hint'>Jette-la à droite si tu savais, à gauche sinon</span>
                     </div>
                 </div>
             </button>
+            </div>
 
             <div className={`study-answers ${flipped ? 'visible' : ''}`}>
-                <button className='btn study-again' onClick={() => answer(false)} disabled={!flipped}>
+                <button className={`btn study-again ${intent < 0 ? 'is-on' : ''}`} onClick={() => jeter(-1)} disabled={!flipped}>
                     <Icon name="rotate" size={16} /> À revoir
                 </button>
-                <button className='btn study-known' onClick={() => answer(true)} disabled={!flipped}>
+                <button className={`btn study-known ${intent > 0 ? 'is-on' : ''}`} onClick={() => jeter(1)} disabled={!flipped}>
                     <Icon name="check" size={16} /> Je savais
                 </button>
             </div>
@@ -309,7 +322,7 @@ function ManageMode({ courseId, cards, setCards }) {
                         <input type="range" className='range' min="5" max="40" step="5" value={count} onChange={(e) => setCount(Number(e.target.value))} />
                     </label>
                     <button className='btn btn-soft' onClick={generateMore} disabled={generating}>
-                        <Icon name="sparkle" size={16} /> Générer {count} cartes
+                        <Icon name="write" size={16} /> Générer {count} cartes
                     </button>
                 </section>
             </div>

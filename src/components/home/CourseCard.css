@@ -1,98 +1,122 @@
-.course-card {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 20px;
+/* L'étagère de cahiers */
+.recent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    gap: 30px 26px;
+}
+
+.cahier { position: relative; max-width: 230px; perspective: 900px; }
+
+.cahier-lien {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    text-decoration: none;
+    border-radius: 4px 12px 12px 4px;
+}
+
+.cahier-lien:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+
+/* Les pages, visibles quand la couverture s'entrouvre */
+.cahier-pages {
+    position: absolute;
+    inset: 5px -4px -4px 4px;
+    border-radius: 3px 10px 10px 3px;
+    border: 1px solid #C3CAEA;
+    background: repeating-linear-gradient(white 0 17px, #D5DBF3 17px 18px);
+}
+
+.cahier-couv {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    transition: all 0.2s ease-in-out;
-}
-
-.course-card:hover {
-    box-shadow: var(--shadow-soft);
-    transform: translateY(-3px);
-}
-
-.course-card-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.course-card h3 {
-    font-size: 16px;
-}
-
-.course-card-meta {
-    font-size: 13px;
-    color: var(--color-text-muted);
-    margin-bottom: 4px;
-}
-
-.course-card-footer {
-    margin-top: auto;
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    padding: 20px 16px 16px 32px;
+    border-radius: inherit;
+    /* Tranche toilée à gauche */
+    background: linear-gradient(90deg, rgba(36, 31, 61, 0.28) 0 16px, transparent 16px) var(--couv);
+    transform-origin: left;
+    transition: transform 0.45s var(--sortie);
 }
 
-.course-card-badge {
-    font-size: 12px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background-color: var(--color-primary-soft);
-    color: var(--color-primary-dark);
+.cahier-lien:is(:hover, :focus-visible) .cahier-couv { transform: rotateY(-22deg); }
+
+.cahier-etiquette {
+    display: grid;
+    gap: 3px;
+    padding: 11px 12px;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink);
+    background-color: white;
+    outline: 1.5px solid var(--couv);
+    outline-offset: -5px;
 }
 
-.course-card-progress {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--color-text-muted);
-    flex: 1;
-}
-
-.course-card-progress-bar {
-    flex: 1;
-    height: 6px;
-    border-radius: 999px;
-    background-color: var(--color-primary-soft);
+.cahier-etiquette strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
     overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: 16px;
+    line-height: 1.25;
 }
 
-.course-card-progress-bar div {
-    height: 100%;
-    border-radius: 999px;
+.cahier-gommette {
+    align-self: flex-end;
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-size: 17px;
+    color: var(--ink);
+    background-color: white;
+    transform: rotate(-8deg);
 }
 
-.course-card-btn {
+.cahier-gommette.is-new {
+    width: auto;
+    height: auto;
+    padding: 6px 10px;
+    border-radius: 3px;
+    font-family: var(--font-body);
     font-size: 13px;
     font-weight: 600;
-    color: var(--color-primary);
-    padding: 6px 12px;
-    border-radius: var(--radius-sm);
-    background-color: var(--color-primary-soft);
-    white-space: nowrap;
-    transition: all 0.2s ease-in-out;
+    background-color: var(--lime);
+    transform: rotate(-3deg);
 }
 
-.course-card-btn:hover {
-    background-color: var(--color-primary);
+.cahier-suppr {
+    position: absolute;
+    left: 24px;
+    bottom: 8px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
     color: white;
+    opacity: 0;
+    transition: opacity 0.2s, background-color 0.2s;
 }
 
-.course-card-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
+.cahier:hover .cahier-suppr,
+.cahier-suppr:focus-visible { opacity: 1; }
+.cahier-suppr:hover { background-color: var(--ink); }
+.cahier-suppr:focus-visible { outline: 3px solid white; outline-offset: -3px; }
+
+/* Pas de survol sur écran tactile : le bouton reste visible */
+@media (hover: none) {
+    .cahier-suppr { opacity: 1; }
 }
 
-a.course-card-btn {
-    text-decoration: none;
+@media (max-width: 720px) {
+    .recent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; }
+    .cahier-couv { padding: 14px 10px 12px 24px; }
+    .cahier-etiquette strong { font-size: 15px; }
+    .cahier-suppr { left: 18px; }
 }

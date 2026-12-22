@@ -3,6 +3,7 @@ import './UploadBox.css'
 import { api, ACCEPTED_FILES } from '../../api'
 import { navigate } from '../../router'
 import { Icon, ErrorBanner } from '../ui/ui'
+import { Trombone } from '../ui/Fournitures'
 
 const MAX_TOTAL = 30 * 1024 * 1024
 const EXTENSIONS = ACCEPTED_FILES.split(',')
@@ -63,7 +64,7 @@ function UploadBox({ preset }) {
     return (
         <div className='upload'>
             <div
-                className={`upload-box ${dragging ? 'dragging' : ''}`}
+                className={`feuille upload-box ${dragging ? 'dragging' : ''}`}
                 onClick={() => inputRef.current.click()}
                 onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
                 onDragLeave={() => setDragging(false)}
@@ -72,12 +73,12 @@ function UploadBox({ preset }) {
                 tabIndex={0}
                 onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && inputRef.current.click()}
             >
-                <div className='upload-box-icon'>
-                    <Icon name="upload" size={26} />
+                <Trombone />
+                <div>
+                    <p className='upload-box-title'>{dragging ? 'Lâche, on s\'en occupe.' : 'Glisse un cours sur cette feuille'}</p>
+                    <p className='upload-box-sub'>PDF, Word, texte ou photos de tes notes. Tu peux en mettre plusieurs, jusqu'à 30 Mo.</p>
+                    <span className='btn btn-primary'>Choisir des fichiers</span>
                 </div>
-                <p className='upload-box-title'>Glisse ton cours ici ou clique pour l'importer</p>
-                <p className='upload-box-sub'>PDF, Word, texte ou photos · plusieurs fichiers possibles · 30 Mo max</p>
-                <span className='upload-box-btn'>Choisir des fichiers</span>
                 <input
                     ref={inputRef}
                     type="file"

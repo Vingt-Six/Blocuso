@@ -24,17 +24,17 @@ function getPage({ segments, query }, isAdmin) {
             return { section: 'home', element: <Home /> }
         case 'cours':
             return id
-                ? { section: 'courses', element: <CoursePage key={id} id={id} preset={query.get('type')} /> }
+                ? { section: 'courses', element: <CoursePage key={id} id={id} preset={query.get('type')} />, hideTopbar: true }
                 : { section: 'courses', title: 'Mes cours', element: <CoursesPage search={query.get('q') ?? ''} /> }
         case 'examen':
             return { section: 'courses', element: <ExamPage key={id} id={id} />, hideTopbar: true }
         case 'resultat':
-            return { section: 'results', element: <ResultPage key={id} id={id} /> }
+            return { section: 'results', element: <ResultPage key={id} id={id} />, hideTopbar: true }
         case 'resultats':
             return { section: 'results', title: 'Mes résultats', element: <ResultsPage /> }
         case 'flashcards':
             return id
-                ? { section: 'flashcards', element: <FlashcardsPage key={id} courseId={id} /> }
+                ? { section: 'flashcards', element: <FlashcardsPage key={id} courseId={id} />, hideTopbar: true }
                 : { section: 'flashcards', title: 'Flashcards', element: <FlashcardsHub /> }
         case 'compte':
             return { section: 'account', title: 'Mon compte', element: <AccountPage query={query} /> }

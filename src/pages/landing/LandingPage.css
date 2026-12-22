@@ -23,6 +23,7 @@
 
 .lp h1,
 .lp h2 {
+    font-family: var(--font-display);
     font-weight: normal;
     letter-spacing: -0.02em;
     line-height: 1.08;
@@ -169,19 +170,6 @@
 .fiche-answer.is-wrong .fiche-word { color: inherit; text-decoration: line-through; }
 .fiche-fix { font-style: italic; font-weight: 600; margin-left: 4px; }
 
-.f-marque {
-    width: 1.1em;
-    height: 1.1em;
-    margin: 0 2px;
-    vertical-align: -0.1em;
-    overflow: visible;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 3.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
 .fiche-tray {
     display: flex;
     flex-wrap: wrap;
@@ -225,8 +213,6 @@
 .etapes h3 { margin: 16px 0 4px; font-size: 17px; }
 .etapes p { font-size: 15px; line-height: 1.5; }
 
-.f-objet { display: block; flex-shrink: 0; width: 72px; height: 72px; overflow: visible; }
-.f-move { transition: transform 0.45s var(--sortie); transform-box: fill-box; transform-origin: center; }
 .etapes li:hover .f-trombone .f-move { transform: translateY(-9px) rotate(-8deg); }
 .etapes li:hover .f-taille .f-move { transform: translateX(-7px); }
 .etapes li:hover .f-tasse .f-move { transform: translateY(-6px) scaleY(1.25); }
@@ -498,15 +484,6 @@
     white-space: nowrap;
 }
 
-.f-rond { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-
-.f-rond path {
-    fill: none;
-    stroke: var(--rouge);
-    stroke-width: 5;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-}
 
 .note-suite p { margin: 12px 0 22px; font-size: 17px; line-height: 1.5; max-width: 26em; }
 .note-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }

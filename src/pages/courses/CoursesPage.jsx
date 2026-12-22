@@ -4,7 +4,7 @@ import CourseCard from '../../components/home/CourseCard'
 import UploadBox from '../../components/upload/UploadBox'
 import { api } from '../../api'
 import { useFetch } from '../../hooks/useFetch'
-import { ConfirmModal, ErrorBanner, PageLoading } from '../../components/ui/ui'
+import { ConfirmModal, ErrorBanner, Icon, PageLoading } from '../../components/ui/ui'
 
 function normalize(s) {
     return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -34,11 +34,11 @@ function CoursesPage({ search }) {
             <div className='courses-toolbar'>
                 <p className='muted'>
                     {search
-                        ? <>Résultats pour « {search} » · <a href="#/cours">tout afficher</a></>
-                        : 'Tous tes cours importés, avec leurs tests et leurs flashcards.'}
+                        ? <>Résultats pour « {search} ». <a href="#/cours">Tout afficher</a></>
+                        : 'Ouvre un cahier pour t\'entraîner ou revoir tes flashcards.'}
                 </p>
                 <button className='btn btn-primary' onClick={() => setShowUpload(!showUpload)}>
-                    {showUpload ? 'Fermer' : '+ Nouveau cours'}
+                    <Icon name={showUpload ? 'x' : 'plus'} size={16} /> {showUpload ? 'Fermer' : 'Nouveau cours'}
                 </button>
             </div>
 
@@ -54,8 +54,8 @@ function CoursesPage({ search }) {
             )}
 
             <div className='recent-grid'>
-                {visible?.map((course, i) => (
-                    <CourseCard key={course.id} course={course} index={i} onDelete={setToDelete} />
+                {visible?.map((course) => (
+                    <CourseCard key={course.id} course={course} onDelete={setToDelete} />
                 ))}
             </div>
 

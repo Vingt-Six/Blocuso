@@ -3,7 +3,7 @@ import './LandingPage.css'
 import { Logo } from '../../components/ui/Logo'
 import FicheTrous from './FicheTrous'
 import PileCartes from './PileCartes'
-import { Carnet, Coche, Croix, Gomme, Rond, TailleCrayon, Tasse, Trombone } from './Fournitures'
+import { Carnet, Coche, Croix, Gomme, Rond, TailleCrayon, Tasse, Trombone } from '../../components/ui/Fournitures'
 
 // Accueil public : la promesse et l'inscription d'abord, puis des exercices à essayer
 // sur place. Les réponses du visiteur lui donnent une note à la fin.

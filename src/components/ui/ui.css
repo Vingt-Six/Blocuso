@@ -23,7 +23,7 @@
 }
 
 .section-title {
-    font-size: 20px;
+    font-size: 22px;
     margin-bottom: 16px;
 }
 
@@ -35,12 +35,12 @@
 }
 
 .panel-title {
-    font-size: 18px;
+    font-size: 20px;
     margin-bottom: 4px;
 }
 
 .panel-sub {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--color-text-muted);
     line-height: 1.5;
 }
@@ -58,8 +58,8 @@
     gap: 8px;
     font-size: 14px;
     font-weight: 600;
-    padding: 12px 22px;
-    border-radius: 999px;
+    padding: 12px 20px;
+    border-radius: 12px;
     text-decoration: none;
     white-space: nowrap;
     transition: all 0.2s ease-in-out;
@@ -90,8 +90,8 @@
 }
 
 .btn-ghost {
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    border: 1px solid #C3CAEA;
     background-color: var(--color-card);
 }
 
@@ -102,7 +102,8 @@
 
 .btn-sm {
     font-size: 13px;
-    padding: 7px 14px;
+    padding: 8px 14px;
+    border-radius: 10px;
 }
 
 .icon-btn {
@@ -121,6 +122,8 @@
     background-color: var(--color-primary-soft);
     color: var(--color-primary);
 }
+
+.icon-btn:focus-visible, .btn:focus-visible, .segmented button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
 .icon-btn.danger:hover {
     background-color: var(--color-danger-soft);
@@ -164,27 +167,21 @@
     border-color: var(--color-primary-light);
 }
 
-.segmented {
-    display: inline-flex;
-    background-color: rgba(102, 95, 175, 0.08);
-    border-radius: 999px;
-    padding: 4px;
-    gap: 4px;
-}
+/* Choix exclusifs : l'option retenue est surlignée */
+.segmented { display: inline-flex; gap: 4px; }
 
 .segmented button {
-    font-size: 13px;
-    padding: 7px 16px;
-    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 10px;
     color: var(--color-text-muted);
-    transition: all 0.2s ease-in-out;
+    background: linear-gradient(var(--lime), var(--lime)) no-repeat 0 60% / 0 72%;
+    transition: background-size 0.3s var(--sortie), color 0.2s;
 }
 
-.segmented button.active {
-    background-color: var(--color-card);
-    color: var(--color-primary-dark);
-    box-shadow: 0 2px 8px rgba(102, 95, 175, 0.15);
-}
+.segmented button:not(:disabled):hover { color: var(--color-text); }
+.segmented button:disabled { opacity: 0.45; cursor: not-allowed; }
+.segmented button.active { color: var(--color-text); background-size: 100% 72%; }
 
 /* ---------- États ---------- */
 
@@ -204,7 +201,7 @@
     text-align: center;
     padding: 48px 20px;
     color: var(--color-text-muted);
-    border: 2px dashed var(--color-border);
+    border: 2px dashed #A9B2DC;
     border-radius: var(--radius-lg);
     display: flex;
     flex-direction: column;
@@ -271,23 +268,33 @@
     min-height: 42px;
 }
 
-.ai-loader-orb {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: conic-gradient(from 0deg, var(--color-primary), var(--color-primary-light), var(--color-primary-soft), var(--color-primary));
-    animation: spin 1.6s linear infinite;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.ai-loader-pencil { width: 120px; height: 120px; overflow: visible; }
+
+.ai-loader-pencil .ligne {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.1;
+    animation: ligne-0 3.6s linear infinite;
 }
 
-.ai-loader-orb::after {
-    content: '';
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background-color: var(--color-card);
+.ai-loader-pencil .ligne-1 { animation-name: ligne-1; }
+.ai-loader-pencil .ligne-2 { animation-name: ligne-2; }
+.ai-loader-pencil .mine { animation: mine 3.6s linear infinite; }
+
+@keyframes ligne-0 { 0% { stroke-dashoffset: 1.1; } 28%, 94% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1.1; } }
+@keyframes ligne-1 { 0%, 32% { stroke-dashoffset: 1.1; } 60%, 94% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1.1; } }
+@keyframes ligne-2 { 0%, 64% { stroke-dashoffset: 1.1; } 92%, 94% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1.1; } }
+
+@keyframes mine {
+    0%, 100% { transform: translate(0, 0); }
+    28% { transform: translate(54px, 0); }
+    32% { transform: translate(0, 22px); }
+    60% { transform: translate(54px, 22px); }
+    64% { transform: translate(0, 44px); }
+    92% { transform: translate(54px, 44px); }
 }
 
 /* ---------- Fenêtre de confirmation / édition ---------- */
@@ -419,3 +426,74 @@
 .logo-o { color: var(--color-primary); }
 .logo-negative .logo-word { color: white; }
 .logo-negative .logo-o { color: #C6F432; }
+
+/* ---------- Fournitures dessinées ---------- */
+
+.f-objet { display: block; flex-shrink: 0; width: 72px; height: 72px; overflow: visible; }
+.f-move { transition: transform 0.45s var(--sortie); transform-box: fill-box; transform-origin: center; }
+
+.f-marque {
+    width: 1.1em;
+    height: 1.1em;
+    margin: 0 2px;
+    vertical-align: -0.1em;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.f-rond { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.f-rond path {
+    fill: none;
+    stroke: var(--rouge);
+    stroke-width: 5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.note-ronde {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    padding: 10px 16px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--color-text);
+}
+
+.note-ronde .f-rond path { stroke-width: 2.5; }
+.note-ronde.is-good .f-rond path { stroke: var(--color-success); }
+
+/* Feuille perforée au coin plié */
+.feuille {
+    --trou: 26px;
+    position: relative;
+    padding: 28px 32px 28px 60px;
+    background:
+        radial-gradient(circle at var(--trou) 28%, var(--color-bg) 7px, transparent 7.5px),
+        radial-gradient(circle at var(--trou) 72%, var(--color-bg) 7px, transparent 7.5px),
+        white;
+    clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
+}
+
+.feuille::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 28px;
+    height: 28px;
+    background-color: #C9C4EC;
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+@media (max-width: 720px) {
+    .page { padding: 20px 18px 36px; }
+    .feuille { --trou: 18px; padding: 24px 20px 24px 40px; }
+}

@@ -2,8 +2,10 @@ import { useState } from 'react'
 import './CoursePage.css'
 import { api, formatDate } from '../../api'
 import { navigate } from '../../router'
+import { courseColor } from '../../labels'
 import { useFetch } from '../../hooks/useFetch'
-import { AiLoader, ConfirmModal, ErrorBanner, Icon, PageLoading } from '../../components/ui/ui'
+import { AiLoader, ConfirmModal, ErrorBanner, Icon, NoteRonde, PageLoading } from '../../components/ui/ui'
+import { TestSpecimen } from '../../components/ui/Fournitures'
 
 const TEST_TYPES = [
     { id: 'qcm', label: 'QCM', desc: '4 propositions, une seule bonne réponse.' },
@@ -12,6 +14,14 @@ const TEST_TYPES = [
     { id: 'trous', label: 'Texte à trous', desc: 'Retrouve le mot clé qui manque.' },
     { id: 'examen_blanc', label: 'Examen blanc', desc: 'Un vrai sujet qui mélange tout, chronométré.' },
 ]
+
+const SENTENCES = {
+    qcm: (n) => `Un QCM de ${n} questions`,
+    vrai_faux: (n) => `Un vrai ou faux de ${n} affirmations`,
+    ouvertes: (n) => `${n} questions ouvertes`,
+    trous: (n) => `Un texte à trous de ${n} phrases`,
+    examen_blanc: (n) => `Un examen blanc de ${n} questions`,
+}
 
 const DIFFICULTIES = [
     { id: 'facile', label: 'Facile' },
@@ -108,7 +118,7 @@ function CoursePage({ id, preset }) {
     if (error) return <div className='page'><ErrorBanner error={error} /></div>
 
     return (
-        <div className='page'>
+        <div className='page' style={{ '--couv': courseColor(id) }}>
             <a href="#/cours" className='page-back'><Icon name="back" size={16} /> Mes cours</a>
 
             <header className='course-header'>
@@ -128,7 +138,7 @@ function CoursePage({ id, preset }) {
                     {course.files.map((f) => (
                         <span className='course-file' key={f.storedName}><Icon name="file" size={14} />{f.name}</span>
                     ))}
-                    <span className='muted'>· importé le {formatDate(course.createdAt)}</span>
+                    <span className='muted'>Importé le {formatDate(course.createdAt)}</span>
                 </div>
             </header>
 
@@ -136,8 +146,8 @@ function CoursePage({ id, preset }) {
 
             <div className='course-grid'>
                 <section className='panel'>
-                    <h2 className='panel-title'>Générer un entraînement</h2>
-                    <p className='panel-sub'>Choisis le type de test : l'IA le crée à partir de ton cours, avec la correction.</p>
+                    <h2 className='panel-title'>Prépare ton test</h2>
+                    <p className='panel-sub'>L'IA écrit les questions à partir de ce cours, avec la correction.</p>
 
                     <div className='type-grid' role="radiogroup" aria-label="Type de test">
                         {TEST_TYPES.map((t) => (
@@ -148,6 +158,7 @@ function CoursePage({ id, preset }) {
                                 className={`type-card ${type === t.id ? 'active' : ''}`}
                                 onClick={() => chooseType(t.id)}
                             >
+                                <TestSpecimen type={t.id} />
                                 <span className='type-card-label'>{t.label}</span>
                                 <span className='type-card-desc'>{t.desc}</span>
                             </button>
@@ -186,13 +197,16 @@ function CoursePage({ id, preset }) {
                         </label>
                     </div>
 
-                    <button className='btn btn-primary course-generate' onClick={generateExam} disabled={busy !== null}>
-                        <Icon name="sparkle" size={16} /> Générer le test
-                    </button>
+                    <div className='course-generate'>
+                        <p>{SENTENCES[type](count)}, niveau {difficulty}, {timed ? 'avec chrono' : 'sans chrono'}.</p>
+                        <button className='btn btn-primary' onClick={generateExam} disabled={busy !== null}>
+                            <Icon name="write" size={18} /> Générer le test
+                        </button>
+                    </div>
                 </section>
 
                 <section className={`panel flashcards-panel ${preset === 'flashcards' ? 'highlight' : ''}`}>
-                    <div className='flashcards-panel-icon'><Icon name="cards" size={22} /></div>
+                    <div className='pile-dessin' aria-hidden="true"><span /><span /><span>{course.flashcardCount || '?'}</span></div>
                     <h2 className='panel-title'>Flashcards</h2>
                     <p className='panel-sub'>
                         {course.flashcardCount
@@ -215,17 +229,17 @@ function CoursePage({ id, preset }) {
 
                     <div className='flashcards-panel-actions'>
                         <button className='btn btn-primary' onClick={generateFlashcards} disabled={busy !== null}>
-                            <Icon name="sparkle" size={16} /> {course.flashcardCount ? 'En générer plus' : 'Générer les flashcards'}
+                            <Icon name="write" size={18} /> {course.flashcardCount ? 'En générer plus' : 'Générer les flashcards'}
                         </button>
                         {course.flashcardCount > 0 && (
-                            <a className='btn btn-soft' href={`#/flashcards/${id}`}>Réviser / gérer</a>
+                            <a className='btn btn-soft' href={`#/flashcards/${id}`}>Réviser mes cartes</a>
                         )}
                     </div>
                 </section>
             </div>
 
             <section>
-                <h2 className='section-title'>Mes entraînements sur ce cours</h2>
+                <h2 className='section-title'>Tes tests sur ce cours</h2>
                 {course.exams.length === 0 ? (
                     <div className='empty-state'>Aucun test généré pour l'instant. Choisis un type au-dessus pour commencer.</div>
                 ) : (
@@ -235,12 +249,12 @@ function CoursePage({ id, preset }) {
                                 <div className='exam-row-main'>
                                     <span className='exam-row-title'>{exam.title}</span>
                                     <span className='exam-row-meta'>
-                                        {exam.typeLabel} · {exam.questionCount} questions · {exam.difficulty}
-                                        {exam.durationMinutes ? ` · ${exam.durationMinutes} min` : ''} · {formatDate(exam.createdAt)}
+                                        {exam.typeLabel}, {exam.questionCount} questions, niveau {exam.difficulty}
+                                        {exam.durationMinutes ? `, ${exam.durationMinutes} min` : ''}. Créé le {formatDate(exam.createdAt)}
                                     </span>
                                 </div>
                                 {exam.bestScore !== null && (
-                                    <span className={`score-pill ${exam.bestScore >= 50 ? 'good' : 'bad'}`}>Meilleur : {exam.bestScore}%</span>
+                                    <span title="Meilleur score"><NoteRonde percent={exam.bestScore} /></span>
                                 )}
                                 <a className='btn btn-soft btn-sm' href={`#/examen/${exam.id}`}>
                                     {exam.attemptCount ? 'Refaire' : 'Commencer'}

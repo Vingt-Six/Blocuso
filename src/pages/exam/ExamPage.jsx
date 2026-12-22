@@ -5,6 +5,7 @@ import { navigate } from '../../router'
 import { useFetch } from '../../hooks/useFetch'
 import { QUESTION_LABELS } from '../../labels'
 import { AiLoader, ConfirmModal, ErrorBanner, Icon, PageLoading } from '../../components/ui/ui'
+import { Croix } from '../../components/ui/Fournitures'
 
 const GRADING_STEPS = [
     'Correction de tes réponses…',
@@ -94,7 +95,7 @@ function ExamPlayer({ exam }) {
                 <a href={`#/cours/${exam.courseId}`} className='page-back'><Icon name="back" size={16} /> {exam.courseTitle ?? 'Retour au cours'}</a>
                 <div className='exam-header-row'>
                     <div>
-                        <p className='exam-type'>{exam.typeLabel} · {exam.difficulty}</p>
+                        <p className='exam-type'>{exam.typeLabel}, niveau {exam.difficulty}</p>
                         <h1>{exam.title}</h1>
                     </div>
                     <div className={`exam-timer ${remaining !== null && remaining < 60 ? 'urgent' : ''}`}>
@@ -108,9 +109,9 @@ function ExamPlayer({ exam }) {
             </header>
 
             <div className='exam-body'>
-                <section className='question-card'>
+                <section className='feuille question-card'>
                     <div className='question-top'>
-                        <span className='question-number'>Question {current + 1} / {total}</span>
+                        <span className='question-number'>Question {current + 1} sur {total}</span>
                         <span className='question-badge'>{QUESTION_LABELS[question.type]}</span>
                     </div>
 
@@ -133,7 +134,7 @@ function ExamPlayer({ exam }) {
                 </section>
 
                 <aside className='exam-sidebar'>
-                    <p className='field-label'>{answeredCount} / {total} répondues</p>
+                    <p className='field-label'>{answeredCount} réponse{answeredCount > 1 ? 's' : ''} sur {total}</p>
                     <div className='question-dots'>
                         {exam.questions.map((q, i) => (
                             <button
@@ -178,7 +179,7 @@ function QuestionInput({ question, answer, onChange }) {
                             onClick={() => onChange(i)}
                             aria-pressed={answer === i}
                         >
-                            <span className='option-letter'>{String.fromCharCode(65 + i)}</span>
+                            <span className='option-letter'>{String.fromCharCode(65 + i)}{answer === i && <Croix />}</span>
                             <span>{opt}</span>
                         </button>
                     ))}
@@ -195,11 +196,10 @@ function QuestionInput({ question, answer, onChange }) {
                     {[true, false].map((value) => (
                         <button
                             key={String(value)}
-                            className={`option option-tf ${answer === value ? 'selected' : ''}`}
+                            className={`option option-tf option-${value ? 'vrai' : 'faux'} ${answer === value ? 'selected' : ''}`}
                             onClick={() => onChange(value)}
                             aria-pressed={answer === value}
                         >
-                            <Icon name={value ? 'check' : 'x'} size={20} />
                             {value ? 'Vrai' : 'Faux'}
                         </button>
                     ))}

@@ -1,65 +1,18 @@
 /* ---------- Liste des paquets ---------- */
 
-.deck-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 18px;
-}
+.deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 40px 28px; }
 
-.deck-card {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    text-decoration: none;
-    transition: all 0.2s ease-in-out;
-}
+.deck-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-decoration: none; }
+.deck-card .pile-dessin { width: 136px; height: 98px; margin: 10px 0 18px 12px; }
+.deck-card .pile-dessin span:nth-child(3) { font-size: 34px; }
+.deck-card h3 { font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }
+.deck-card:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 8px; }
 
-.deck-card:hover {
-    box-shadow: var(--shadow-soft);
-    transform: translateY(-3px);
-}
+/* Pas encore de cartes : une pile en pointillés */
+.pile-dessin.is-vide span { border-style: dashed; }
+.pile-dessin.is-vide span:nth-child(3) { color: var(--ink); background-color: white; }
 
-.deck-card h3 {
-    font-size: 16px;
-}
-
-.deck-card .muted {
-    font-size: 13px;
-}
-
-.deck-card-stack {
-    position: relative;
-    width: 44px;
-    height: 38px;
-    margin-bottom: 6px;
-}
-
-.deck-card-stack span {
-    position: absolute;
-    width: 32px;
-    height: 24px;
-    border-radius: 6px;
-    background-color: var(--color-primary);
-}
-
-.deck-card-stack span:nth-child(1) { top: 0; left: 12px; opacity: 0.35; }
-.deck-card-stack span:nth-child(2) { top: 6px; left: 6px; opacity: 0.65; }
-.deck-card-stack span:nth-child(3) { top: 12px; left: 0; }
-
-.deck-card-cta {
-    margin-top: auto;
-    padding-top: 8px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--color-primary);
-}
+.deck-card-cta { font-size: 15px; font-weight: 600; color: var(--color-primary-dark); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
 /* ---------- En-tête ---------- */
 
@@ -72,7 +25,7 @@
 }
 
 .fc-header h1 {
-    font-size: 28px;
+    font-size: 32px;
     margin-bottom: 4px;
 }
 
@@ -115,24 +68,46 @@
     transition: transform 0.3s ease-in-out;
 }
 
+/* La pile : la carte du dessus se jette, les suivantes dépassent */
+.study-pile { position: relative; margin: 6px 0 14px; }
+
+.study-under {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+    border: 1px solid #C3CAEA;
+    background-color: white;
+    transform: rotate(1.6deg) translate(5px, 6px);
+}
+
+.study-under-2 { transform: rotate(-2deg) translate(-6px, 9px); }
+
 .flashcard {
+    position: relative;
+    display: block;
     perspective: 1400px;
     width: 100%;
     height: 340px;
     text-align: center;
+    border-radius: var(--radius-lg);
+    touch-action: pan-y;
+    user-select: none;
+    transition: transform 0.28s var(--sortie), opacity 0.28s;
 }
+
+.flashcard.flipped { cursor: grab; }
+.flashcard.is-dragging { cursor: grabbing; transition: none; }
+.flashcard:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 6px; }
 
 .flashcard-inner {
     position: relative;
     width: 100%;
     height: 100%;
     transform-style: preserve-3d;
-    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: transform 0.55s var(--sortie);
 }
 
-.flashcard.flipped .flashcard-inner {
-    transform: rotateY(180deg);
-}
+.flashcard.flipped .flashcard-inner { transform: rotateX(180deg); }
 
 .flashcard-face {
     position: absolute;
@@ -150,23 +125,26 @@
 }
 
 .flashcard-face p {
-    font-size: 21px;
+    font-size: 23px;
+    font-weight: 600;
     line-height: 1.45;
 }
 
 .flashcard-front {
     background-color: var(--color-card);
-    border: 1px solid var(--color-border);
+    border: 1px solid #C3CAEA;
+    border-top: 12px solid var(--couv);
 }
 
 .flashcard-back {
-    background-color: var(--color-primary);
+    background-color: var(--ink);
     color: white;
-    transform: rotateY(180deg);
+    transform: rotateX(180deg);
 }
 
 .flashcard-back p {
-    font-size: 18px;
+    font-size: 19px;
+    font-weight: 500;
 }
 
 .flashcard-topic {
@@ -174,11 +152,8 @@
     top: 18px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 12px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background-color: var(--color-primary-soft);
-    color: var(--color-primary-dark);
+    font-size: 14px;
+    font-weight: 600;
     white-space: nowrap;
     max-width: 80%;
     overflow: hidden;
@@ -186,15 +161,14 @@
 }
 
 .flashcard-back .flashcard-topic {
-    background-color: rgba(255, 255, 255, 0.18);
-    color: white;
+    color: var(--lime);
 }
 
 .flashcard-hint {
     position: absolute;
     bottom: 18px;
-    font-size: 12px;
-    color: var(--color-text-muted);
+    font-size: 13px;
+    opacity: 0.75;
 }
 
 .study-answers {
@@ -213,25 +187,11 @@
     opacity: 1;
 }
 
-.study-again {
-    background-color: var(--color-danger-soft);
-    color: var(--color-danger);
-}
+.study-again { color: var(--rouge); border: 2px solid currentColor; }
+.study-known { color: #1D6B48; border: 2px solid currentColor; }
 
-.study-known {
-    background-color: var(--color-success-soft);
-    color: var(--color-success);
-}
-
-.study-answers.visible .study-again:hover {
-    background-color: var(--color-danger);
-    color: white;
-}
-
-.study-answers.visible .study-known:hover {
-    background-color: var(--color-success);
-    color: white;
-}
+.study-answers.visible .study-again:is(:hover, .is-on) { color: white; background-color: var(--rouge); border-color: var(--rouge); }
+.study-answers.visible .study-known:is(:hover, .is-on) { color: white; background-color: #1D6B48; border-color: #1D6B48; }
 
 .study-footer {
     display: flex;
@@ -334,18 +294,11 @@
     background-color: var(--color-card);
 }
 
-.card-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
+.card-list { list-style: none; border-top: 2px solid var(--ink); }
 
 .card-item {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 14px 16px 14px 20px;
+    padding: 14px 4px;
+    border-bottom: 1px solid #C3CAEA;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -362,9 +315,11 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.5;
 }
+
+.card-item-front { font-weight: 600; }
 
 .card-item-back {
     color: var(--color-text-muted);
@@ -380,10 +335,7 @@
 }
 
 .card-source {
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background-color: var(--color-bg);
+    font-size: 13px;
     color: var(--color-text-muted);
     margin-right: 6px;
 }

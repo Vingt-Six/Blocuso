@@ -1,7 +1,32 @@
+import '../course/CoursePage.css'
 import './ResultsPage.css'
 import { api, formatDate } from '../../api'
+import { formatPoints } from '../../labels'
 import { useFetch } from '../../hooks/useFetch'
-import { ErrorBanner, PageLoading } from '../../components/ui/ui'
+import { ErrorBanner, NoteRonde, PageLoading } from '../../components/ui/ui'
+
+// Les derniers tests, du plus ancien au plus récent, reliés au crayon
+function Progress({ attempts }) {
+    const recent = attempts.slice(0, 12).reverse()
+    const x = (i) => 24 + (i * 552) / (recent.length - 1)
+    const y = (percent) => 142 - percent * 1.12
+    const last = recent.at(-1)
+    return (
+        <figure className='progres'>
+            <figcaption>Tes {recent.length} derniers tests</figcaption>
+            <svg viewBox="0 0 640 160" role="img" aria-label={`Scores du plus ancien au plus récent : ${recent.map((a) => `${a.percent} %`).join(', ')}`}>
+                <path className='progres-moitie' d={`M12 ${y(50)}H588`} />
+                <text x="594" y={y(50) + 5} className='progres-repere'>50 %</text>
+                <polyline points={recent.map((a, i) => `${x(i)},${y(a.percent)}`).join(' ')} />
+                {recent.map((a, i) => (
+                    <circle key={a.id} cx={x(i)} cy={y(a.percent)} r={a === last ? 8 : 5}>
+                        <title>{`${a.examTitle ?? 'Test supprimé'} : ${a.percent} %`}</title>
+                    </circle>
+                ))}
+            </svg>
+        </figure>
+    )
+}
 
 function ResultsPage() {
     const { data: attempts, error, loading } = useFetch(api.attempts, [])
@@ -17,20 +42,14 @@ function ResultsPage() {
             <ErrorBanner error={error} />
 
             {attempts?.length > 0 && (
-                <div className='stats-row'>
-                    <div className='stat'>
-                        <span className='stat-value'>{attempts.length}</span>
-                        <span className='stat-label'>tests passés</span>
-                    </div>
-                    <div className='stat'>
-                        <span className='stat-value'>{average}%</span>
-                        <span className='stat-label'>score moyen</span>
-                    </div>
-                    <div className='stat'>
-                        <span className='stat-value'>{Math.max(...attempts.map((a) => a.percent))}%</span>
-                        <span className='stat-label'>meilleur score</span>
-                    </div>
-                </div>
+                <section className='bilan'>
+                    <p>
+                        {attempts.length} test{attempts.length > 1 ? 's' : ''} passé{attempts.length > 1 ? 's' : ''},{' '}
+                        <mark>{average} % en moyenne</mark>.
+                        Ton record : {Math.max(...attempts.map((a) => a.percent))} %.
+                    </p>
+                    {attempts.length > 1 && <Progress attempts={attempts} />}
+                </section>
             )}
 
             {attempts?.length === 0 ? (
@@ -45,10 +64,10 @@ function ResultsPage() {
                             <a className='exam-row result-row' href={`#/resultat/${a.id}`}>
                                 <div className='exam-row-main'>
                                     <span className='exam-row-title'>{a.examTitle ?? 'Test supprimé'}</span>
-                                    <span className='exam-row-meta'>{a.courseTitle} · {a.typeLabel} · {formatDate(a.createdAt)}</span>
+                                    <span className='exam-row-meta'>{a.courseTitle}, {a.typeLabel}, le {formatDate(a.createdAt)}</span>
                                 </div>
-                                <span className='muted result-row-points'>{a.points} / {a.total}</span>
-                                <span className={`score-pill ${a.percent >= 50 ? 'good' : 'bad'}`}>{a.percent}%</span>
+                                <span className='muted result-row-points'>{formatPoints(a.points)} sur {a.total}</span>
+                                <NoteRonde percent={a.percent} />
                             </a>
                         </li>
                     ))}

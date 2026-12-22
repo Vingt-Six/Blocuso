@@ -345,3 +345,21 @@ Donc avec Haiku, 1 000 générations ≈ 6 $ ; avec Sonnet ≈ 110 $. Quand on r
 - **Une vraie page d'accueil** : la promesse et le bouton « Créer mon compte » d'abord, la fiche à essayer à côté, puis « Comment ça marche » en 4 étapes. Le menu mène à chaque partie.
 - **Questions pratiques** : fichiers acceptés, types de questions, fiabilité de l'IA, qui voit les cours.
 - **Gardé** : la fiche à trous, le vrai ou faux, la pile de cartes, la copie corrigée et la note sur 20, qui sert maintenant à inviter à s'inscrire.
+
+## Demande — 22 décembre 2026 (design de l'app connectée)
+
+> 1: peux tu modifier le design de home page quand on est connecté, pareil les icons stp, design plus attractif et moins IA be like. pareil avec les pages cours, flashcard et tout. 2: Par contre si j'enregistre les pdf a chaque fois, ma base de données sera saturé j'imagine, avant de faire le point 2 donnes moi tes idées les plus otpimisé autant pour les serveurs que pour l'utilisateur
+
+## Ce qui a été fait (point 1)
+
+- **L'idée** : l'app ressemble au bureau d'un étudiant. Un cours = un cahier de couleur, l'import = une feuille perforée, les flashcards = des piles, les notes = entourées au stylo.
+- **Accueil** : la feuille d'import, puis « À revoir en premier », qui propose le cours où il y a le plus à gagner.
+- **Icônes** : toutes redessinées (`src/components/ui/Icones.jsx` et `Fournitures.jsx`).
+- **Flashcards** : une fois retournée, la carte se jette à droite (je savais) ou à gauche (à revoir).
+- **Résultats** : un bilan en une phrase et la courbe des derniers tests.
+- **Téléphone** : le menu passe en bas de l'écran.
+- **Accents** : la police des titres n'a pas de lettres accentuées, les titres de l'app utilisent donc Google Sans en gras.
+
+## Point 2 (stockage des PDF) : idées données, rien de codé
+
+- Les PDF ne sont pas dans la base de données : ce sont des fichiers dans `server/data/uploads`.

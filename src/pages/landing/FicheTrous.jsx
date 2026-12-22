@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Coche, Croix } from './Fournitures'
+import { Coche, Croix } from '../../components/ui/Fournitures'
 
 // Le cours de démo. Les chaînes sont du texte, les nombres renvoient à un mot surligné.
 const WORDS = ['Ebbinghaus', 'au début', 'se tester', 'espacer']

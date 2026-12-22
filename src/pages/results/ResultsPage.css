@@ -1,40 +1,21 @@
-.stats-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 16px;
-}
+/* Le bilan en une phrase, puis la courbe */
+.bilan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px 48px; align-items: center; }
+.bilan > p { max-width: 16em; font-size: 27px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+.bilan mark { padding: 0 4px; margin: 0 -4px; color: inherit; background: linear-gradient(var(--lime), var(--lime)) no-repeat 0 60% / 100% 78%; }
 
-.stat {
-    background-color: var(--color-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 20px 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
+.progres figcaption { margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.progres svg { display: block; width: 100%; height: auto; overflow: visible; }
+.progres polyline { fill: none; stroke: var(--color-primary); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.progres circle { fill: var(--color-primary); stroke: var(--color-bg); stroke-width: 3; }
+.progres-moitie { stroke: #A9B2DC; stroke-width: 2; stroke-dasharray: 2 8; stroke-linecap: round; }
+.progres-repere { font-size: 14px; fill: var(--color-text-muted); }
 
-.stat-value {
-    font-size: 28px;
-    color: var(--color-primary);
-}
+.result-row { text-decoration: none; transition: background-color 0.15s; }
+.result-row:hover { background-color: white; }
+.result-row:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
+.result-row-points { font-size: 14px; font-variant-numeric: tabular-nums; }
 
-.stat-label {
-    font-size: 13px;
-    color: var(--color-text-muted);
-}
-
-.result-row {
-    text-decoration: none;
-    transition: all 0.2s ease-in-out;
-}
-
-.result-row:hover {
-    box-shadow: var(--shadow-soft);
-    border-color: var(--color-primary-light);
-}
-
-.result-row-points {
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
+@media (max-width: 960px) {
+    .bilan { grid-template-columns: minmax(0, 1fr); }
+    .bilan > p { font-size: 23px; }
 }

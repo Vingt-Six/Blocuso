@@ -66,11 +66,17 @@
   --color-danger: #D0475A;
   --color-danger-soft: #FBE3E6;
 
+  /* Accents de la charte */
+  --ink: #241F3D;
+  --lime: #C6F432;
+  --rouge: #C0344A;
+  --sortie: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* Radius & shadow */
-  --radius-lg: 24px;
-  --radius-md: 16px;
-  --radius-sm: 10px;
-  --shadow-soft: 0 10px 30px rgba(102, 95, 175, 0.12);
+  --radius-lg: 14px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-soft: none;
   --shadow-soft-hover: 0 16px 40px rgba(102, 95, 175, 0.2);
 }
 
@@ -90,10 +96,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* La police « titre » n'a pas de lettres accentuées : elle est réservée au logo, aux chiffres
+   et aux titres écrits sans accents. Les autres titres utilisent Google Sans en gras. */
 h1,
-h2,
-.stat-value {
-  font-family: var(--font-display);
+h2 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 /* Les textes longs (questions, titres de cartes) restent lisibles */
@@ -119,4 +128,14 @@ button {
 
 a {
   color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
