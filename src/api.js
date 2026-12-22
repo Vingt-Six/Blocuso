@@ -42,6 +42,7 @@ export const api = {
     renameCourse: (id, title) => request(`/courses/${id}`, { method: 'PATCH', body: { title } }),
     deleteCourse: (id) => request(`/courses/${id}`, { method: 'DELETE' }),
 
+    usage: () => request('/usage'),
     generateExam: (courseId, options) => request(`/courses/${courseId}/exams`, { method: 'POST', body: options }),
     exam: (id) => request(`/exams/${id}`),
     deleteExam: (id) => request(`/exams/${id}`, { method: 'DELETE' }),
@@ -64,6 +65,8 @@ export const api = {
     login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
     logout: () => request('/auth/logout', { method: 'POST' }),
 
+    verifyEmail: (code) => request('/account/email/verify', { method: 'POST', body: { code } }),
+    sendEmailCode: () => request('/account/email/send', { method: 'POST' }),
     updateAccount: (changes) => request('/account', { method: 'PATCH', body: changes }),
     changePassword: (currentPassword, newPassword) =>
         request('/account/password', { method: 'POST', body: { currentPassword, newPassword } }),

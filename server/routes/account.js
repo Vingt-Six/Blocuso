@@ -3,14 +3,15 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { Router } from 'express'
 import multer from 'multer'
-import { save, AVATARS_DIR } from '../db.js'
+import { db, AVATARS_DIR } from '../db.js'
 import { GOOGLE } from '../config.js'
 import { HttpError, route } from '../http.js'
 import { hashPassword, verifyPassword, validatePassword } from '../auth/password.js'
 import { revokeUserSessions, clearSessionCookie } from '../auth/sessions.js'
 import { startGoogleFlow } from '../auth/google.js'
-import { passwordCheckLimiter, googleStartLimiter, avatarLimiter } from '../limits.js'
-import { publicUser, cleanName, validateName, purgeUser, adminCount, removeAvatarFile } from '../users.js'
+import { sendVerificationCode, verifyCode } from '../emails.js'
+import { emailCodeLimiter, passwordCheckLimiter, googleStartLimiter, avatarLimiter } from '../limits.js'
+import { publicUser, cleanName, validateName, purgeUser, adminCount, removeAvatarFile, updateUser, findUserById } from '../users.js'
 
 const router = Router()
 
@@ -37,10 +38,25 @@ router.patch('/', (req, res) => {
     const name = cleanName(req.body?.name)
     const invalid = validateName(name)
     if (invalid) throw new HttpError(400, invalid)
-    req.user.name = name
-    save()
-    res.json({ user: publicUser(req.user) })
+    res.json({ user: publicUser(updateUser(req.user.id, { name })) })
 })
+
+// ---------- Adresse email ----------
+
+function requireUnverified(req, res, next) {
+    if (req.user.emailVerified) throw new HttpError(400, 'Ton adresse est déjà confirmée.')
+    next()
+}
+
+router.post('/email/verify', requireUnverified, (req, res) => {
+    verifyCode(req.user, req.body?.code)
+    res.json({ user: publicUser(findUserById(req.user.id)) })
+})
+
+router.post('/email/send', requireUnverified, emailCodeLimiter, route(async (req, res) => {
+    await sendVerificationCode(req.user)
+    res.status(204).end()
+}))
 
 // ---------- Photo de profil ----------
 
@@ -76,7 +92,7 @@ function receiveAvatar(req, res, next) {
 }
 
 router.get('/avatar', (req, res) => {
-    const file = req.user.avatar?.file
+    const file = req.user.avatarFile
     const filePath = file && path.join(AVATARS_DIR, path.basename(file))
     if (!filePath || !fs.existsSync(filePath)) throw new HttpError(404, 'Pas de photo de profil.')
     res.set({
@@ -96,17 +112,15 @@ router.post('/avatar', checkAvatarSize, avatarLimiter, receiveAvatar, (req, res)
 
     const file = `${req.user.id}-${crypto.randomBytes(8).toString('hex')}.${type.ext}`
     fs.writeFileSync(path.join(AVATARS_DIR, file), buffer, { mode: 0o600 })
-    removeAvatarFile(req.user)
-    req.user.avatar = { file, updatedAt: new Date().toISOString() }
-    save()
-    res.json({ user: publicUser(req.user) })
+    const user = updateUser(req.user.id, { avatarFile: file })
+    removeAvatarFile(req.user) // l'ancienne photo
+    res.json({ user: publicUser(user) })
 })
 
 router.delete('/avatar', (req, res) => {
+    const user = updateUser(req.user.id, { avatarFile: null })
     removeAvatarFile(req.user)
-    delete req.user.avatar
-    save()
-    res.json({ user: publicUser(req.user) })
+    res.json({ user: publicUser(user) })
 })
 
 router.post('/password', passwordCheckLimiter, route(async (req, res) => {
@@ -117,11 +131,13 @@ router.post('/password', passwordCheckLimiter, route(async (req, res) => {
     const invalid = validatePassword(newPassword)
     if (invalid) throw new HttpError(400, invalid)
 
-    req.user.passwordHash = await hashPassword(newPassword)
-    // Une confirmation Google ne sert qu'à une seule opération sensible
-    delete req.session.reauthUntil
-    save()
-    revokeUserSessions(req.user.id, req.session.id)
+    const passwordHash = await hashPassword(newPassword)
+    db.transaction(() => {
+        updateUser(req.user.id, { passwordHash })
+        // Une confirmation Google ne sert qu'à une seule opération sensible
+        db.update('sessions', req.session.id, { reauthUntil: null })
+        revokeUserSessions(req.user.id, req.session.id)
+    })
     res.status(204).end()
 }))
 
@@ -145,9 +161,7 @@ router.post('/google/unlink', passwordCheckLimiter, route(async (req, res) => {
         throw new HttpError(400, "Définis d'abord un mot de passe, sinon tu ne pourrais plus te connecter.")
     }
     await checkCurrentPassword(req.user, req.body?.password, 'Mot de passe incorrect.')
-    req.user.googleId = null
-    save()
-    res.json({ user: publicUser(req.user) })
+    res.json({ user: publicUser(updateUser(req.user.id, { googleId: null })) })
 }))
 
 router.post('/google/reauth', googleStartLimiter, route(async (req, res) => {

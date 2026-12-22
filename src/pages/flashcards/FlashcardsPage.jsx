@@ -254,6 +254,8 @@ function ManageMode({ courseId, cards, setCards }) {
     const [query, setQuery] = useState('')
     const [count, setCount] = useState(10)
     const [generating, setGenerating] = useState(false)
+    const { data: usage, reload: reloadUsage } = useFetch(api.usage, [])
+    const noneLeft = usage?.flashcardsLeft === 0
     const [error, setError] = useState(null)
 
     const q = query.toLowerCase()
@@ -305,6 +307,7 @@ function ManageMode({ courseId, cards, setCards }) {
             setError(err)
         }
         setGenerating(false)
+        reloadUsage()
     }
 
     return (
@@ -321,9 +324,10 @@ function ManageMode({ courseId, cards, setCards }) {
                         <span className='field-label'>Nombre de cartes : {count}</span>
                         <input type="range" className='range' min="5" max="40" step="5" value={count} onChange={(e) => setCount(Number(e.target.value))} />
                     </label>
-                    <button className='btn btn-soft' onClick={generateMore} disabled={generating}>
+                    <button className='btn btn-soft' onClick={generateMore} disabled={generating || noneLeft}>
                         <Icon name="write" size={16} /> Générer {count} cartes
                     </button>
+                    {noneLeft && <p className='panel-sub'>Tu as déjà généré tes flashcards du jour. Reviens demain, ou ajoute des cartes toi-même.</p>}
                 </section>
             </div>
 

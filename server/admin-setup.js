@@ -1,47 +1,27 @@
-import { newId } from './db.js'
+import { db } from './db.js'
+import { createUser, findUserByEmail, updateUser } from './users.js'
 
 // Crée ou promeut le compte administrateur, puis lui rattache les données
 // créées avant l'arrivée des comptes (sans userId).
-// Travaille sur un objet base passé en paramètre : utilisé par le serveur (base en mémoire)
-// et par le script create-admin (base lue depuis le disque quand le serveur est arrêté).
-export function applyAdminSetup(data, { email, name, passwordHash }) {
+export function applyAdminSetup({ email, name, passwordHash }) {
     if (!passwordHash) throw new Error('Mot de passe requis.')
-    let user = data.users.find((u) => u.email === email)
-    let created = false
-
-    if (user) {
-        // Compte existant : il a pu être créé par quelqu'un d'autre avec cet email.
-        // On reprend la main : nouveau mot de passe, Google délié, sessions révoquées.
-        user.role = 'admin'
-        user.disabled = false
-        user.passwordHash = passwordHash
-        user.googleId = null
-        data.sessions = data.sessions.filter((s) => s.userId !== user.id)
-    } else {
-        if (!name) throw new Error('Nom requis pour créer le compte.')
-        user = {
-            id: newId(),
-            name,
-            email,
-            role: 'admin',
-            passwordHash,
-            googleId: null,
-            disabled: false,
-            createdAt: new Date().toISOString(),
-            lastLoginAt: null,
+    return db.transaction(() => {
+        const existing = findUserByEmail(email)
+        let user = existing
+        if (existing) {
+            // Compte existant : il a pu être créé par quelqu'un d'autre avec cet email.
+            // On reprend la main : nouveau mot de passe, Google délié, sessions révoquées.
+            updateUser(existing.id, { role: 'admin', disabled: false, passwordHash, googleId: null, emailVerified: true })
+            db.run('DELETE FROM sessions WHERE userId = ?', existing.id)
+        } else {
+            if (!name) throw new Error('Nom requis pour créer le compte.')
+            user = createUser({ name, email, passwordHash, role: 'admin', emailVerified: true })
         }
-        data.users.push(user)
-        created = true
-    }
 
-    let orphans = 0
-    for (const collection of ['courses', 'exams', 'attempts', 'flashcards']) {
-        for (const item of data[collection]) {
-            if (!item.userId) {
-                item.userId = user.id
-                orphans++
-            }
+        let orphans = 0
+        for (const table of ['courses', 'exams', 'attempts', 'flashcards']) {
+            orphans += db.run(`UPDATE ${table} SET userId = ? WHERE userId IS NULL`, user.id)
         }
-    }
-    return { created, userId: user.id, orphans }
+        return { created: !existing, userId: user.id, orphans }
+    })
 }

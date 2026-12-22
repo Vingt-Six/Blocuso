@@ -24,7 +24,7 @@ const STEPS = [
 ]
 
 const FAQ = [
-    { q: 'Quels fichiers je peux déposer ?', a: 'Des PDF, des documents Word, du texte et des photos. Jusqu\'à 10 fichiers par cours, 30 Mo maximum.' },
+    { q: 'Quels fichiers je peux déposer ?', a: 'Des PDF, des documents Word, du texte et des photos. Jusqu\'à 10 fichiers par cours, 15 Mo et 50 pages maximum.' },
     { q: 'Quels types de questions ?', a: 'QCM, vrai ou faux, texte à trous, questions ouvertes, ou un examen blanc qui mélange tout. Et des flashcards.' },
     { q: 'Les questions viennent vraiment de mon cours ?', a: 'Oui, l\'IA a pour consigne de ne poser que des questions vérifiables dans ton cours. Elle peut quand même se tromper : en cas de doute, ton cours a raison.' },
     { q: 'Qui peut voir mes cours ?', a: 'Ils sont liés à ton compte, les autres étudiants n\'y ont pas accès. Pour créer les questions, ils sont envoyés à Claude, l\'IA d\'Anthropic.' },

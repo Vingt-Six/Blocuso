@@ -41,9 +41,11 @@ function AdminPage() {
                 await api.adminDeleteUser(user.id)
                 users.setData((list) => list.filter((u) => u.id !== user.id))
             } else {
-                const changes = action === 'role'
-                    ? { role: user.role === 'admin' ? 'user' : 'admin' }
-                    : { disabled: !user.disabled }
+                const changes = {
+                    role: { role: user.role === 'admin' ? 'user' : 'admin' },
+                    disabled: { disabled: !user.disabled },
+                    unlimited: { unlimited: !user.unlimited },
+                }[action]
                 const updated = await api.adminUpdateUser(user.id, changes)
                 users.setData((list) => list.map((u) => (u.id === user.id ? { ...u, ...updated } : u)))
             }
@@ -63,6 +65,9 @@ function AdminPage() {
         role: pending.user.role === 'admin'
             ? { title: 'Retirer les droits admin ?', message: `${pending.user.name} redeviendra un utilisateur normal.`, label: 'Retirer' }
             : { title: 'Nommer administrateur ?', message: `${pending.user.name} pourra gérer tous les comptes du site.`, label: 'Nommer admin' },
+        unlimited: pending.user.unlimited
+            ? { title: 'Retirer l\'accès illimité ?', message: `${pending.user.name} retrouvera les limites normales. Ses cours et ses tests sont gardés.`, label: 'Retirer' }
+            : { title: 'Donner l\'accès illimité ?', message: `${pending.user.name} pourra générer autant de tests et de flashcards que voulu, à tes frais. Ce compte ne pourra pas gérer le site.`, label: 'Donner l\'accès' },
         disabled: pending.user.disabled
             ? { title: 'Réactiver ce compte ?', message: `${pending.user.name} pourra de nouveau se connecter.`, label: 'Réactiver' }
             : { title: 'Désactiver ce compte ?', message: `${pending.user.name} sera déconnecté et ne pourra plus se connecter.`, label: 'Désactiver' },
@@ -116,11 +121,19 @@ function AdminPage() {
                                 </div>
                                 <div className='admin-badges'>
                                     {u.role === 'admin' && <span className='admin-badge admin'><Icon name="shield" size={12} /> Admin</span>}
+                                    {u.unlimited && u.role !== 'admin' && <span className='admin-badge unlimited'>Illimité</span>}
+                                    {!u.emailVerified && <span className='admin-badge off'>Email non confirmé</span>}
                                     {u.google && <span className='admin-badge'>Google</span>}
                                     {u.disabled && <span className='admin-badge off'>Désactivé</span>}
                                 </div>
                                 {!isMe && (
                                     <div className='admin-actions'>
+                                        {/* Un admin n'a déjà aucune limite */}
+                                        {u.role !== 'admin' && (
+                                            <button className='btn btn-ghost btn-sm' disabled={busyId === u.id} onClick={() => setPending({ action: 'unlimited', user: u })}>
+                                                {u.unlimited ? "Retirer l'illimité" : 'Accès illimité'}
+                                            </button>
+                                        )}
                                         <button className='btn btn-ghost btn-sm' disabled={busyId === u.id} onClick={() => setPending({ action: 'role', user: u })}>
                                             {u.role === 'admin' ? 'Retirer admin' : 'Nommer admin'}
                                         </button>

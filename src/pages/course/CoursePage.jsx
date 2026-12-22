@@ -44,8 +44,16 @@ const FLASHCARD_STEPS = [
     'Presque fini, encore quelques secondes…',
 ]
 
+// Ce qu'il reste aujourd'hui. Rien à dire si le compte n'a pas de limite.
+function leftToday(left, one, many, none) {
+    if (left === null || left === undefined) return null
+    if (left === 0) return none
+    return `Il te reste ${left} ${left > 1 ? many : one} aujourd'hui.`
+}
+
 function CoursePage({ id, preset }) {
     const { data: course, error, loading, setData, reload } = useFetch(() => api.course(id), [id])
+    const { data: usage, reload: reloadUsage } = useFetch(api.usage, [id])
 
     const initialType = TEST_TYPES.some((t) => t.id === preset) ? preset : 'qcm'
     const [type, setType] = useState(initialType)
@@ -76,6 +84,7 @@ function CoursePage({ id, preset }) {
         } catch (err) {
             setActionError(err)
             setBusy(null)
+            reloadUsage()
         }
     }
 
@@ -88,6 +97,7 @@ function CoursePage({ id, preset }) {
         } catch (err) {
             setActionError(err)
             setBusy(null)
+            reloadUsage()
         }
     }
 
@@ -116,6 +126,9 @@ function CoursePage({ id, preset }) {
 
     if (loading) return <PageLoading />
     if (error) return <div className='page'><ErrorBanner error={error} /></div>
+
+    const testsNote = leftToday(usage?.testsLeft, 'test', 'tests', "Tu as déjà créé ton test du jour. Reviens demain, ou refais un de tes tests.")
+    const cardsNote = leftToday(usage?.flashcardsLeft, 'génération', 'générations', 'Tu as déjà généré tes flashcards du jour. Reviens demain.')
 
     return (
         <div className='page' style={{ '--couv': courseColor(id) }}>
@@ -199,9 +212,10 @@ function CoursePage({ id, preset }) {
 
                     <div className='course-generate'>
                         <p>{SENTENCES[type](count)}, niveau {difficulty}, {timed ? 'avec chrono' : 'sans chrono'}.</p>
-                        <button className='btn btn-primary' onClick={generateExam} disabled={busy !== null}>
+                        <button className='btn btn-primary' onClick={generateExam} disabled={busy !== null || usage?.testsLeft === 0}>
                             <Icon name="write" size={18} /> Générer le test
                         </button>
+                        {testsNote && <span className='course-left'>{testsNote}</span>}
                     </div>
                 </section>
 
@@ -228,9 +242,10 @@ function CoursePage({ id, preset }) {
                     </div>
 
                     <div className='flashcards-panel-actions'>
-                        <button className='btn btn-primary' onClick={generateFlashcards} disabled={busy !== null}>
+                        <button className='btn btn-primary' onClick={generateFlashcards} disabled={busy !== null || usage?.flashcardsLeft === 0}>
                             <Icon name="write" size={18} /> {course.flashcardCount ? 'En générer plus' : 'Générer les flashcards'}
                         </button>
+                        {cardsNote && <span className='course-left'>{cardsNote}</span>}
                         {course.flashcardCount > 0 && (
                             <a className='btn btn-soft' href={`#/flashcards/${id}`}>Réviser mes cartes</a>
                         )}

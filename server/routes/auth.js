@@ -1,8 +1,10 @@
 import { Router } from 'express'
-import { db, save } from '../db.js'
+import { db } from '../db.js'
 import { APP_URL, GOOGLE, ADMIN_EMAIL } from '../config.js'
 import { HttpError, route } from '../http.js'
 import { hashPassword, verifyPassword, verifyDummy, validatePassword, PASSWORD_HARD_MAX } from '../auth/password.js'
+import { canSendEmails, sendVerificationCode } from '../emails.js'
+import { isDisposable } from '../email-address.js'
 import { startSession, destroySession, clearSessionCookie } from '../auth/sessions.js'
 import { startGoogleFlow, takePendingFlow, finishGoogleFlow } from '../auth/google.js'
 import { loginLimiter, loginIpLimiter, registerLimiter, googleStartLimiter, checkLimiter } from '../limits.js'
@@ -10,7 +12,7 @@ import {
     loginKey, throttleState, recordFailure, setTrustedDevice, trustedDeviceUserId, THROTTLE_MESSAGE,
 } from '../auth/throttle.js'
 import {
-    publicUser, findUserByEmail, createUser, normalizeEmail, validateEmail, cleanName, validateName,
+    publicUser, findUserByEmail, findUserById, findUserByMailbox, claimMailbox, updateUser, createUser, normalizeEmail, validateEmail, cleanName, validateName,
 } from '../users.js'
 
 const router = Router()
@@ -44,17 +46,21 @@ router.post('/register', rejectOversized, registerLimiter, route(async (req, res
 
     const invalid = validateName(name) || validateEmail(email) || validatePassword(password)
     if (invalid) throw new HttpError(400, invalid)
+    if (isDisposable(email)) throw new HttpError(400, 'Les adresses jetables ne sont pas acceptées. Utilise ton adresse habituelle.')
+    if (!canSendEmails) throw new HttpError(503, "L'inscription par email est fermée pour le moment.")
     // L'email administrateur est réservé à la connexion Google (email vérifié) :
     // même réponse qu'un email déjà pris, pour ne rien révéler.
-    if (findUserByEmail(email) || (ADMIN_EMAIL && email === ADMIN_EMAIL)) throw new HttpError(409, EMAIL_TAKEN)
+    if (findUserByMailbox(email)?.emailVerified || (ADMIN_EMAIL && email === ADMIN_EMAIL)) throw new HttpError(409, EMAIL_TAKEN)
 
     const passwordHash = await hashPassword(password)
     // Re-vérification après le calcul du hash (asynchrone) : deux inscriptions simultanées
-    if (findUserByEmail(email)) throw new HttpError(409, EMAIL_TAKEN)
+    if (!claimMailbox(email)) throw new HttpError(409, EMAIL_TAKEN)
 
     const user = createUser({ name, email, passwordHash })
     setTrustedDevice(res, user)
     startSession(req, res, user)
+    // Sans attendre l'envoi : en cas d'échec, la page suivante permet de redemander un code
+    sendVerificationCode(user).catch(() => {})
     res.status(201).json({ user: publicUser(user) })
 }))
 
@@ -89,7 +95,10 @@ router.post('/login', rejectOversized, detectTrustedDevice, loginIpLimiter, logi
         recordFailure(key)
         throw new HttpError(401, 'Email ou mot de passe incorrect.')
     }
-    if (user.disabled) throw new HttpError(403, 'Ce compte est désactivé.')
+    // Relu après l'attente : le compte a pu être désactivé ou supprimé entre-temps
+    const current = findUserById(user.id)
+    if (!current) throw new HttpError(401, 'Email ou mot de passe incorrect.')
+    if (current.disabled) throw new HttpError(403, 'Ce compte est désactivé.')
 
     setTrustedDevice(res, user)
     startSession(req, res, user)
@@ -135,10 +144,11 @@ router.get('/google/callback', route(async (req, res) => {
         return fail('invalide')
     }
 
-    const linked = db.users.find((u) => u.googleId === profile.sub)
+    const linked = db.get('SELECT * FROM users WHERE googleId = ?', profile.sub)
 
     if (entry.mode === 'link' || entry.mode === 'reauth') {
-        const user = req.user
+        // Relu : l'échange avec Google a pris du temps, le compte a pu changer
+        const user = req.user && findUserById(req.user.id)
         // Le compte et la session doivent être ceux qui ont démarré la demande
         if (!user || user.id !== entry.userId || req.session?.id !== entry.sessionId) return fail('invalide')
 
@@ -148,30 +158,28 @@ router.get('/google/callback', route(async (req, res) => {
             // un nonce neufs, liés à cette session et à ce navigateur (cookie blocuso_oauth).
             const recent = !profile.authTime || Date.now() - profile.authTime < REAUTH_MAX_AGE
             if (profile.sub !== user.googleId || !recent) return fail('reauth')
-            req.session.reauthUntil = new Date(Date.now() + REAUTH_VALIDITY).toISOString()
-            save()
+            db.update('sessions', req.session.id, { reauthUntil: new Date(Date.now() + REAUTH_VALIDITY).toISOString() })
             return res.redirect(`${APP_URL}/#/compte?reauth=ok`)
         }
 
         if (linked && linked.id !== user.id) return fail('deja_lie')
-        user.googleId = profile.sub
-        save()
+        updateUser(user.id, { googleId: profile.sub })
         return res.redirect(`${APP_URL}/#/compte?google=lie`)
     }
 
     let user = linked
     if (!user) {
         // Pas de liaison automatique avec un compte existant (protection contre le pré-détournement)
-        if (findUserByEmail(profile.email)) return fail('compte_existant')
+        if (findUserByMailbox(profile.email)?.emailVerified) return fail('compte_existant')
         if (!(await checkLimiter(registerLimiter, req, res))) return fail('limite')
-        user = createUser({ name: profile.name || 'Utilisateur', email: profile.email, googleId: profile.sub })
+        if (!claimMailbox(profile.email)) return fail('compte_existant')
+        user = createUser({ name: profile.name || 'Utilisateur', email: profile.email, googleId: profile.sub, emailVerified: true })
     }
     if (user.disabled) return fail('desactive')
 
     // L'email est vérifié par Google : il peut servir à désigner l'administrateur
     if (ADMIN_EMAIL && profile.email === ADMIN_EMAIL && user.email === ADMIN_EMAIL && user.role !== 'admin') {
-        user.role = 'admin'
-        save()
+        user = updateUser(user.id, { role: 'admin' })
     }
 
     setTrustedDevice(res, user)

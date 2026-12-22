@@ -9,6 +9,8 @@ import crypto from 'node:crypto'
 import http from 'node:http'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { DatabaseSync } from 'node:sqlite'
+import { openDatabase, insertRow, decodeRow, TABLES } from '../database.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 export const ROOT = path.resolve(here, '..', '..')
@@ -42,7 +44,7 @@ function baseEnv() {
         'TRUST_PROXY', 'LOGIN_RATE_LIMIT', 'REGISTER_RATE_LIMIT', 'AI_RATE_LIMIT_PER_HOUR', 'API_RATE_LIMIT',
         'LOGIN_IP_RATE_LIMIT', 'LOGIN_LOCKOUT_THRESHOLD', 'AI_GLOBAL_DAILY_LIMIT', 'UPLOAD_RATE_LIMIT_PER_HOUR',
         'GOOGLE_START_RATE_LIMIT', 'SCRYPT_MAX_CONCURRENT', 'LOGIN_DELAY_AFTER', 'AI_NEW_ACCOUNT_RATE_LIMIT_PER_HOUR',
-        'DEVICE_COOKIE_SECRET', 'UPLOAD_MAX_INFLIGHT_MB',
+        'DEVICE_COOKIE_SECRET', 'SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM', 'HOST', 'UPLOAD_MAX_INFLIGHT_MB',
         'NODE_ENV', 'NODE_OPTIONS', 'NODE_TEST_CONTEXT',
     ]) delete env[key]
     env.ANTHROPIC_API_KEY = ''
@@ -67,6 +69,11 @@ export class TestServer {
     }
 
     get dbFile() {
+        return path.join(this.dataDir, 'blocuso.db')
+    }
+
+    // Base des anciennes versions, reprise au premier démarrage
+    get legacyDbFile() {
         return path.join(this.dataDir, 'db.json')
     }
 
@@ -91,6 +98,12 @@ export class TestServer {
             GOOGLE_START_RATE_LIMIT: '1000',
             LOGIN_DELAY_AFTER: '1000',
             AI_NEW_ACCOUNT_RATE_LIMIT_PER_HOUR: '1000',
+            // Limites des comptes de base : testées à part (quotas.test.js)
+            FREE_UPLOAD_MB: '0',
+            FREE_MAX_PAGES: '0',
+            FREE_TESTS_PER_DAY: '0',
+            FREE_FLASHCARDS_PER_DAY: '0',
+            FREE_STORAGE_MB: '0',
             ...this.extraEnv,
         }
     }
@@ -139,22 +152,36 @@ export class TestServer {
         fs.rmSync(this.dataDir, { recursive: true, force: true })
     }
 
+    // Toute la base, sous la forme { users: [...], sessions: [...], … }
     readDb() {
-        if (!fs.existsSync(this.dbFile)) return { users: [], sessions: [], courses: [], exams: [], attempts: [], flashcards: [] }
-        return JSON.parse(fs.readFileSync(this.dbFile, 'utf8'))
+        if (!fs.existsSync(this.dbFile)) return Object.fromEntries(TABLES.map((t) => [t, []]))
+        const sqlite = new DatabaseSync(this.dbFile, { readOnly: true, timeout: 5000 })
+        try {
+            return Object.fromEntries(TABLES.map((t) => [t, sqlite.prepare(`SELECT * FROM ${t} ORDER BY rowid`).all().map(decodeRow)]))
+        } finally {
+            sqlite.close()
+        }
     }
 
-    writeDb(data) {
-        fs.writeFileSync(this.dbFile, JSON.stringify(data, null, 2))
+    // Raccourci des tests : la vérification par code est testée dans emails.test.js
+    markVerified(userId) {
+        const sqlite = new DatabaseSync(this.dbFile, { timeout: 5000 })
+        sqlite.prepare('UPDATE users SET emailVerified = 1 WHERE id = ?').run(userId)
+        sqlite.close()
     }
 
-    // Modifie db.json serveur arrêté, puis redémarre (le serveur garde la base en mémoire)
+    // Modifie la base serveur arrêté, puis redémarre
     async editDb(fn) {
         await this.stop()
-        const data = fs.existsSync(this.dbFile) ? this.readDb() : {}
-        for (const c of ['users', 'sessions', 'courses', 'exams', 'attempts', 'flashcards']) data[c] ??= []
-        fn(data)
-        this.writeDb(data)
+        const sqlite = openDatabase(this.dataDir)
+        try {
+            const data = this.readDb()
+            fn(data)
+            for (const table of [...TABLES].reverse()) sqlite.exec(`DELETE FROM ${table}`)
+            for (const table of TABLES) for (const item of data[table]) insertRow(sqlite, table, item)
+        } finally {
+            sqlite.close()
+        }
         await this.start()
     }
 
@@ -239,11 +266,12 @@ export class Client {
     patch(url, json, opts = {}) { return this.request('PATCH', url, { json, ...opts }) }
     del(url, json, opts = {}) { return this.request('DELETE', url, { json, ...opts }) }
 
-    async register({ name = 'Testeur', email, password = 'motdepasse-solide' } = {}) {
+    async register({ name = 'Testeur', email, password = 'motdepasse-solide', verify = true } = {}) {
         email ??= `u-${crypto.randomUUID()}@exemple.fr`
         const res = await this.post('/api/auth/register', { name, email, password })
         if (res.status !== 201) throw new Error(`Inscription impossible : ${res.status} ${JSON.stringify(res.data)}`)
         this.user = res.data.user
+        if (verify) this.server.markVerified(this.user.id)
         this.email = email
         this.password = password
         return res
@@ -350,7 +378,7 @@ export function injectSession(db, userId, { expiresAt, lastSeenAt, reauthUntil }
 }
 
 export function makeUser({ id = crypto.randomUUID(), name = 'Utilisateur', email, role = 'user', passwordHash = null, googleId = null, disabled = false }) {
-    return { id, name, email, role, passwordHash, googleId, disabled, createdAt: new Date().toISOString(), lastLoginAt: null }
+    return { id, name, email, emailKey: email, emailVerified: true, role, passwordHash, googleId, disabled, createdAt: new Date().toISOString(), lastLoginAt: null }
 }
 
 // Requête HTTP brute (en-têtes non recalculés, ex. Content-Length mensonger ou corps « chunked »).

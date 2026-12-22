@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "concurrently -k -n web,api -c magenta,cyan \"vite\" \"npm:server\"",
     "dev:mobile": "concurrently -k -n web,api -c magenta,cyan \"vite --host\" \"npm:server:mobile\"",
@@ -23,8 +26,10 @@
     "helmet": "^8.3.0",
     "mammoth": "^1.13.0",
     "multer": "^2.5.0",
+    "nodemailer": "^11.1.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "unpdf": "^3.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

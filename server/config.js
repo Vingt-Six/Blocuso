@@ -20,10 +20,16 @@ function trustProxy(value) {
     return value // ex. "loopback" ou une liste d'adresses
 }
 
-export const IS_PROD = process.env.NODE_ENV === 'production'
-export const PORT = Number(process.env.PORT) || 3001
 
 export const APP_URL = (process.env.APP_URL || 'http://localhost:5173').replace(/\/+$/, '')
+
+// Un site en https est en ligne : cookies sécurisés et erreurs masquées, même si NODE_ENV est oublié
+export const IS_PROD = process.env.NODE_ENV === 'production' || APP_URL.startsWith('https://')
+export const PORT = Number(process.env.PORT) || 3001
+// Joignable seulement depuis la machine elle-même : en ligne, c'est le proxy (HTTPS) qui reçoit
+// les visiteurs. Certains hébergeurs (Render, Railway…) demandent HOST=0.0.0.0.
+export const HOST = process.env.HOST || '127.0.0.1'
+
 export const APP_ORIGIN = new URL(APP_URL).origin
 
 // `npm run dev:mobile` : le site est aussi ouvert depuis un téléphone du même Wi-Fi,
@@ -64,6 +70,31 @@ export const LIMITS = {
     googleStart: intEnv('GOOGLE_START_RATE_LIMIT', 20),
     api: intEnv('API_RATE_LIMIT', 600),
     scryptConcurrency: intEnv('SCRYPT_MAX_CONCURRENT', 2),
+}
+
+// Limites d'un compte de base (les administrateurs n'en ont pas). 0 = sans limite.
+function limitEnv(name, fallback) {
+    return process.env[name] === '0' ? null : intEnv(name, fallback)
+}
+
+export const FREE_LIMITS = {
+    uploadMb: limitEnv('FREE_UPLOAD_MB', 15),
+    pages: limitEnv('FREE_MAX_PAGES', 50),
+    test: limitEnv('FREE_TESTS_PER_DAY', 1),
+    flashcards: limitEnv('FREE_FLASHCARDS_PER_DAY', 1),
+    storageMb: limitEnv('FREE_STORAGE_MB', 150),
+}
+
+// Boîte qui envoie les codes de vérification (ex. contact@ton-domaine.be)
+export const MAIL = {
+    host: process.env.SMTP_HOST || '',
+    port: intEnv('SMTP_PORT', 465),
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.MAIL_FROM || (process.env.SMTP_USER ? `Blocuso <${process.env.SMTP_USER}>` : ''),
+    get enabled() {
+        return Boolean(this.host && this.from)
+    },
 }
 
 export const GOOGLE = {

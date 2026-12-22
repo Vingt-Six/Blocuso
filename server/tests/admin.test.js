@@ -15,7 +15,7 @@ describe('Administration', () => {
     before(async () => {
         // Donnée « d'avant les comptes » (sans userId) : rattachée à l'admin par create-admin
         orphanCourse = crypto.randomUUID()
-        fs.writeFileSync(server.dbFile, JSON.stringify({
+        fs.writeFileSync(server.legacyDbFile, JSON.stringify({
             courses: [{ id: orphanCourse, title: 'Cours historique', files: [], createdAt: new Date().toISOString() }],
         }))
         await server.createAdmin(ADMIN)

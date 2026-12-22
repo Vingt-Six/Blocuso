@@ -40,7 +40,7 @@ describe('Photo de profil', () => {
         assert.equal(res.headers.get('x-content-type-options'), 'nosniff')
         assert.ok(Buffer.from(await res.arrayBuffer()).equals(PNG))
 
-        const firstFile = server.readDb().users.find((u) => u.id === c.user.id).avatar.file
+        const firstFile = server.readDb().users.find((u) => u.id === c.user.id).avatarFile
         const second = await sendAvatar(c, PNG)
         assert.notEqual(second.data.user.avatarUrl, first.data.user.avatarUrl)
         assert.ok(!fs.existsSync(path.join(avatarsDir(), firstFile)), 'ancienne photo supprimée')
@@ -58,7 +58,7 @@ describe('Photo de profil', () => {
         assert.equal((await sendAvatar(c, svg, { name: 'photo.png', type: 'image/png' })).status, 400)
         assert.equal((await sendAvatar(c, Buffer.from('GIF89a......'), { name: 'a.gif', type: 'image/gif' })).status, 400)
         assert.equal((await sendAvatar(c, Buffer.alloc(3 * 1024 * 1024, 0xff))).status, 413)
-        assert.equal(server.readDb().users.find((u) => u.id === c.user.id).avatar, undefined)
+        assert.equal(server.readDb().users.find((u) => u.id === c.user.id).avatarFile, null)
     })
 
     it('non connecté → 401 ; sans Origin autorisée → refusé', async () => {

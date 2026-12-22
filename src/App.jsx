@@ -11,6 +11,7 @@ import ResultsPage from './pages/results/ResultsPage'
 import FlashcardsHub from './pages/flashcards/FlashcardsHub'
 import FlashcardsPage from './pages/flashcards/FlashcardsPage'
 import AuthPage from './pages/auth/AuthPage'
+import VerifyPage from './pages/auth/VerifyPage'
 import LandingPage from './pages/landing/LandingPage'
 import AccountPage from './pages/account/AccountPage'
 import AdminPage from './pages/admin/AdminPage'
@@ -51,7 +52,7 @@ const AUTH_SECTIONS = ['connexion', 'inscription']
 
 function App() {
     const route = useRoute()
-    const { status, isAdmin, error: sessionError } = useAuth()
+    const { status, user, isAdmin, error: sessionError } = useAuth()
     const section = route.segments[0]
 
     // Connecté mais sur une page de connexion (ex. après Google) : direction l'accueil
@@ -75,6 +76,8 @@ function App() {
             />
         )
     }
+
+    if (!user.emailVerified) return <VerifyPage />
 
     const page = getPage(route, isAdmin)
 

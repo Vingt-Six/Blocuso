@@ -77,7 +77,7 @@ function loadSecret() {
 
 const secret = loadSecret()
 
-function sign(payload) {
+export function sign(payload) {
     return crypto.createHmac('sha256', secret).update(payload).digest('base64url')
 }
 

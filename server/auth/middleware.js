@@ -18,6 +18,12 @@ export function requireAuth(req, res, next) {
     next()
 }
 
+// Rien d'utilisable (cours, IA) tant que l'adresse email n'est pas confirmée
+export function requireVerifiedEmail(req, res, next) {
+    if (!req.user.emailVerified) return res.status(403).json({ error: 'Confirme d\'abord ton adresse email.', code: 'email_unverified' })
+    next()
+}
+
 export function requireAdmin(req, res, next) {
     if (!req.user) return res.status(401).json({ error: 'Tu dois être connecté.' })
     if (req.user.role !== 'admin') return res.status(403).json({ error: 'Accès réservé aux administrateurs.' })

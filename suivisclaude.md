@@ -363,3 +363,87 @@ Donc avec Haiku, 1 000 générations ≈ 6 $ ; avec Sonnet ≈ 110 $. Quand on r
 ## Point 2 (stockage des PDF) : idées données, rien de codé
 
 - Les PDF ne sont pas dans la base de données : ce sont des fichiers dans `server/data/uploads`.
+
+## Demande — 22 décembre 2026 (base de données SQLite)
+
+> passe ma base de données à SQLite stp
+
+## Ce qui a été fait
+
+- **La base** est maintenant `server/data/blocuso.db` (SQLite) au lieu de `db.json`. Aucun paquet à installer : SQLite est inclus dans Node (24 ou plus).
+- **Tes données** sont reprises toutes seules au premier démarrage. L'ancien fichier est gardé : `server/data/db.avant-sqlite.json`.
+- **Chaque changement** n'écrit que la ligne concernée, au lieu de réécrire tout le fichier.
+- **Supprimer** un compte ou un cours supprime aussi ses examens, résultats et flashcards : c'est la base qui le garantit.
+- **`npm run create-admin`** écrit directement dans la base, serveur allumé ou non (`server/admin-requests.js` n'existe plus).
+- **Pour voir ou modifier la base à la main** : DB Browser for SQLite. Arrêter le site et copier `blocuso.db` avant.
+
+## Demande — 22 décembre 2026 (page de connexion)
+
+> avant de tester quoi que ce soit tu peux modifier et faire un design original pour la page de connexion stp
+
+## Ce qui a été fait
+
+- **L'idée** : la page est un cahier ouvert. Couverture à gauche, page où l'on écrit à droite.
+- **L'étiquette** « Ce cahier appartient à » se remplit pendant la saisie.
+- **Le crayon du logo** suit le texte qu'on tape.
+- **Les onglets** du cahier passent de « Se connecter » à « S'inscrire ». Un nouveau cahier est rouge brique.
+- **Les erreurs** s'écrivent en rouge, comme une correction.
+- **Téléphone** : la couverture passe en haut, le formulaire en dessous.
+
+## Demande — 22 décembre 2026 (nombre de questions)
+
+> j'ai tester avec le pdf a 264 pages avec haiku, j'ai demandé un qcm 50 questions et difficile, il m'a fait 46 questions et ça m'a couté 34 centimes
+
+## Ce qui a été fait
+
+- **Le curseur s'arrête à 40** : Haiku en avait écrit 46, il compte mal.
+- **Correction** : s'il y a trop de questions ou de flashcards, le site n'en garde que le nombre demandé, réparties sur tout le cours. S'il en manque, rien n'est ajouté.
+- **À améliorer** : dans les QCM, la bonne réponse est trop souvent la plus longue (59 % sur ce test, 25 % serait normal).
+
+## Demande — 22 décembre 2026 (vider la base)
+
+> nan attend clear la base de donné stp
+
+## Ce qui a été fait
+
+- **Tout est effacé** (option B, confirmée) : comptes, cours, PDF, tests, résultats, flashcards, photo de profil et ancienne sauvegarde.
+- **Gardé** : le code, le `.env` et la structure de la base, prête à servir.
+
+## Demande — 22 décembre 2026 (limites des comptes de base)
+
+> ok on va faire point par point, premier point pour éviter de me faire avoir pour l'instant les user de base ont droit a 15Mo et 50 pages et droit a 1 test par jour (je reflechirais plus tard de mon business plan)
+
+## Ce qui a été fait
+
+- **Compte de base** : 15 Mo et 50 pages par cours, 1 test par jour. Les flashcards par l'IA sont limitées à part, à 1 génération par jour.
+- **Admin** : aucune de ces limites (30 Mo par cours reste le maximum technique).
+- **Le compteur** repart à minuit, heure de Bruxelles. Un test qui échoue ne compte pas, supprimer un test ne le rend pas.
+- **Sur le site** : « Il te reste 1 test aujourd'hui », et le bouton se bloque quand il n'y en a plus.
+- **Pour changer les chiffres** : `FREE_UPLOAD_MB`, `FREE_MAX_PAGES`, `FREE_TESTS_PER_DAY` et `FREE_FLASHCARDS_PER_DAY` dans le `.env` (0 = sans limite), puis redémarrer le serveur.
+- **Comptage des pages** : bibliothèque `unpdf`. Une photo = 1 page, un texte = 1 page par 3 000 caractères.
+
+## Demande — 22 décembre 2026 (accès illimité)
+
+> deuxième point: j'aimerai faire le truc de l'admin qui peut octroyer le truc sans limite a un utilisateur (du genre un proche ou autre) avec un bouton ou je sais pas, le plus opti sécuriser
+
+## Ce qui a été fait
+
+- **Page Admin** : bouton « Accès illimité » à côté de chaque utilisateur, avec confirmation, et une étiquette « Illimité » sur son compte.
+- **Droit séparé du rôle admin** : la personne génère sans limite par jour, mais ne peut pas gérer le site.
+- **Sécurité** : seul un admin peut le donner ou le retirer, c'est vérifié par le serveur. Le changement est immédiat.
+- **Limites gardées pour tout le monde**, admins compris : générations par heure et total par jour pour le site.
+
+## Demande — 22 décembre 2026 (vérification de la sécurité et des emails)
+
+> troisième point: peux tu tout vérifier ? niveau sécurité et tout, (les comptes avec les emails, faudrait des emails valide)
+
+## Ce qui a été fait
+
+- **Emails** : code à 6 chiffres envoyé à l'inscription (15 minutes, 5 essais). Sans lui, ni cours ni IA. Google n'en a pas besoin.
+- **Emails refusés** : adresses jetables connues, et variantes d'une même boîte (`moi+1@…`).
+- **Comptes jamais confirmés** : effacés après 48 h, et ils ne bloquent pas l'adresse de son vrai propriétaire.
+- **Bibliothèques** : 6 failles connues corrigées (`npm audit fix`).
+- **Stockage** : 150 Mo au total par compte de base.
+- **En ligne** : le serveur n'est joignable que par le proxy HTTPS, et les protections de production s'activent dès que `APP_URL` est en https.
+- **PDF piégés** : ouverts à part, avec 15 secondes maximum, et le nombre de pages est recompté.
+- **À faire avant la mise en ligne** : remplir `SMTP_HOST`, `SMTP_USER` et `SMTP_PASS` dans le `.env`, sinon l'inscription par email est fermée.

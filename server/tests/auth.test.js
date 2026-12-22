@@ -5,7 +5,7 @@ import { TestServer, SESSION_COOKIE } from './helpers.js'
 const SENSITIVE = ['passwordHash', 'googleId', 'password', 'tokenHash', 'disabled', 'avatar']
 
 function assertPublicUser(user) {
-    assert.deepEqual(Object.keys(user).sort(), ['avatarUrl', 'createdAt', 'email', 'google', 'hasPassword', 'id', 'name', 'role'])
+    assert.deepEqual(Object.keys(user).sort(), ['avatarUrl', 'createdAt', 'email', 'emailVerified', 'google', 'hasPassword', 'id', 'name', 'role'])
     for (const key of SENSITIVE) assert.ok(!(key in user), `champ sensible exposé : ${key}`)
 }
 

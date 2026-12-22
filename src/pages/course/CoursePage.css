@@ -151,6 +151,9 @@
 
 .course-generate p { flex: 1 1 220px; font-size: 17px; font-weight: 600; line-height: 1.4; }
 
+/* Ce qu'il reste aujourd'hui */
+.course-left { flex-basis: 100%; font-size: 14px; line-height: 1.4; color: var(--color-text-muted); }
+
 .flashcards-panel {
     display: flex;
     flex-direction: column;

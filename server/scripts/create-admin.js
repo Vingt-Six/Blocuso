@@ -1,16 +1,10 @@
 // Crée (ou promeut) le compte administrateur : npm run create-admin
-// - si le serveur tourne, la demande lui est transmise (il est le seul à écrire la base) ;
-// - sinon, la base est modifiée directement.
+// fonctionne que le serveur soit allumé ou non.
 // Le mot de passe n'est jamais écrit sur le disque : seul son hash scrypt est transmis.
-import fs from 'node:fs'
-import path from 'node:path'
-import crypto from 'node:crypto'
 import readline from 'node:readline'
-import { readDbFile, writeDbFile } from '../db.js'
 import { applyAdminSetup } from '../admin-setup.js'
-import { REQUESTS_DIR, PID_FILE } from '../admin-requests.js'
 import { hashPassword, validatePassword } from '../auth/password.js'
-import { normalizeEmail, validateEmail, cleanName, validateName } from '../users.js'
+import { normalizeEmail, validateEmail, cleanName, validateName, findUserByEmail } from '../users.js'
 
 // Sans terminal (entrée redirigée, ex. tests automatisés) : on lit les lignes une par une
 let pipedLines = null
@@ -70,38 +64,6 @@ function askHidden(question) {
     })
 }
 
-function serverIsRunning() {
-    try {
-        const pid = Number(fs.readFileSync(PID_FILE, 'utf8'))
-        process.kill(pid, 0)
-        return true
-    } catch {
-        return false
-    }
-}
-
-async function sendToServer(request) {
-    fs.mkdirSync(REQUESTS_DIR, { recursive: true, mode: 0o700 })
-    const id = crypto.randomUUID()
-    const tmp = path.join(REQUESTS_DIR, `${id}.tmp`)
-    const file = path.join(REQUESTS_DIR, `${id}.json`)
-    const resultFile = path.join(REQUESTS_DIR, `${id}.result`)
-    fs.writeFileSync(tmp, JSON.stringify(request), { mode: 0o600 })
-    fs.renameSync(tmp, file)
-
-    for (let i = 0; i < 100; i++) {
-        await new Promise((resolve) => setTimeout(resolve, 100))
-        if (fs.existsSync(resultFile)) {
-            const result = JSON.parse(fs.readFileSync(resultFile, 'utf8'))
-            fs.rmSync(resultFile, { force: true })
-            if (!result.ok) throw new Error(result.error)
-            return result
-        }
-    }
-    fs.rmSync(file, { force: true })
-    throw new Error("Le serveur n'a pas répondu. Arrête-le puis relance cette commande.")
-}
-
 async function main() {
     console.log('Création du compte administrateur Blocuso\n')
 
@@ -109,7 +71,7 @@ async function main() {
     const emailError = validateEmail(email)
     if (emailError) throw new Error(emailError)
 
-    const existing = readDbFile().users.find((u) => u.email === email)
+    const existing = findUserByEmail(email)
     const request = { email }
 
     if (existing) {
@@ -135,14 +97,7 @@ async function main() {
     }
     request.passwordHash = await hashPassword(password)
 
-    let result
-    if (serverIsRunning()) {
-        result = await sendToServer(request)
-    } else {
-        const data = readDbFile()
-        result = applyAdminSetup(data, request)
-        writeDbFile(data)
-    }
+    const result = applyAdminSetup(request)
 
     console.log(`\n✅ ${result.created ? 'Compte administrateur créé' : 'Compte promu administrateur'} : ${email}`)
     if (result.orphans) console.log(`   ${result.orphans} élément(s) existant(s) rattaché(s) à ce compte.`)

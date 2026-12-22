@@ -4,13 +4,14 @@ import express from 'express'
 import helmet from 'helmet'
 import multer from 'multer'
 import Anthropic from '@anthropic-ai/sdk'
-import { PORT, IS_PROD, APP_URL, DIST_DIR, TRUST_PROXY, GOOGLE, DEV_LAN, ALLOWED_ORIGINS } from './config.js'
+import { HOST, PORT, IS_PROD, APP_URL, DIST_DIR, TRUST_PROXY, GOOGLE, DEV_LAN, ALLOWED_ORIGINS } from './config.js'
 import { HttpError } from './http.js'
 import { loadSession, purgeExpiredSessions } from './auth/sessions.js'
 import { initDummyHash } from './auth/password.js'
-import { checkOrigin, requireAuth, requireAdmin } from './auth/middleware.js'
+import { checkOrigin, requireAuth, requireAdmin, requireVerifiedEmail } from './auth/middleware.js'
 import { apiLimiter } from './limits.js'
-import { watchAdminRequests, writePidFile } from './admin-requests.js'
+import { purgeUnverifiedUsers } from './users.js'
+import { canSendEmails } from './emails.js'
 import authRoutes from './routes/auth.js'
 import accountRoutes from './routes/account.js'
 import adminRoutes from './routes/admin.js'
@@ -56,8 +57,8 @@ api.use((req, res, next) => {
 
 api.use('/auth', authRoutes)
 api.use('/account', requireAuth, accountRoutes)
-api.use('/admin', requireAdmin, adminRoutes)
-api.use(requireAuth, learningRoutes)
+api.use('/admin', requireAdmin, requireVerifiedEmail, adminRoutes)
+api.use(requireAuth, requireVerifiedEmail, learningRoutes)
 api.use((req, res) => res.status(404).json({ error: 'Route introuvable.' }))
 
 app.use('/api', api)
@@ -103,13 +104,17 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 
 // ---------- Démarrage ----------
 
-purgeExpiredSessions()
+function cleanUp() {
+    purgeExpiredSessions()
+    purgeUnverifiedUsers()
+}
+cleanUp()
 initDummyHash()
-setInterval(purgeExpiredSessions, 60 * 60 * 1000).unref()
-watchAdminRequests()
+setInterval(cleanUp, 60 * 60 * 1000).unref()
+// Arrêt normal : process.exit laisse db.js fermer la base proprement
+for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(0))
 
-app.listen(PORT, () => {
-    writePidFile()
+app.listen(PORT, HOST, () => {
     console.log(`API Blocuso sur http://localhost:${PORT}`)
     if (DEV_LAN) {
         const phone = [...ALLOWED_ORIGINS].filter((o) => !/localhost|127\.0\.0\.1/.test(o))
@@ -119,6 +124,9 @@ app.listen(PORT, () => {
         console.warn('⚠️  ANTHROPIC_API_KEY absente : ajoute-la dans le fichier .env pour activer la génération.')
     }
     console.log(GOOGLE.enabled ? 'Connexion Google activée.' : 'Connexion Google désactivée (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET absents).')
+    if (!canSendEmails) {
+        console.warn('⚠️  SMTP_HOST absent : l\'inscription par email est fermée (aucun code ne peut être envoyé).')
+    }
     if (IS_PROD && !APP_URL.startsWith('https://')) {
         console.warn('⚠️  En production, APP_URL doit être en https://')
     }

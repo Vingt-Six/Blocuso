@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit'
 import { LIMITS } from './config.js'
-import { db, save } from './db.js'
+import { db } from './db.js'
 import { normalizeEmail } from './users.js'
 
 const MINUTE = 60 * 1000
@@ -83,6 +83,14 @@ export const passwordCheckLimiter = limiter({
     message: 'Trop de tentatives. Réessaie dans 15 minutes.',
 })
 
+// Codes de vérification : l'envoi d'emails ne doit pas servir à harceler une adresse
+export const emailCodeLimiter = limiter({
+    windowMs: 60 * MINUTE,
+    limit: 5,
+    keyGenerator: (req) => `mail:${req.user.id}`,
+    message: 'Trop de codes demandés. Réessaie dans une heure.',
+})
+
 export const uploadLimiter = limiter({
     windowMs: 60 * MINUTE,
     limit: LIMITS.uploadsPerHour,
@@ -112,12 +120,11 @@ const aiUserLimiter = limiter({
 // … et quota global par jour, tous utilisateurs confondus (conservé dans la base)
 function aiGlobalLimiter(req, res, next) {
     const day = new Date().toISOString().slice(0, 10)
-    if (db.aiUsage.day !== day) db.aiUsage = { day, count: 0 }
-    if (db.aiUsage.count >= LIMITS.aiGlobalDaily) {
+    const used = db.get('SELECT count FROM ai_usage WHERE day = ?', day)?.count ?? 0
+    if (used >= LIMITS.aiGlobalDaily) {
         return res.status(429).json({ error: "Le quota quotidien de l'IA est atteint, réessaie demain." })
     }
-    db.aiUsage.count++
-    save()
+    db.run('INSERT INTO ai_usage (day, count) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET count = count + 1', day)
     next()
 }
 

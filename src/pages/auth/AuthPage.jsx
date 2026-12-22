@@ -2,15 +2,57 @@ import { useState } from 'react'
 import './AuthPage.css'
 import { authErrorMessage, GOOGLE_LOGIN_URL } from '../../api'
 import { useAuth } from '../../auth/context'
-import { ErrorBanner, Icon } from '../../components/ui/ui'
+import { ErrorBanner } from '../../components/ui/ui'
 import PasswordField from '../../components/ui/PasswordField'
 import { Logo } from '../../components/ui/Logo'
+import { Gomme, TailleCrayon, Tasse } from '../../components/ui/Fournitures'
 
-const features = [
-    { icon: 'write', text: "L'IA transforme ton cours en QCM, examens blancs et flashcards" },
-    { icon: 'check', text: 'Correction détaillée et suivi de tes points faibles' },
-    { icon: 'lock', text: 'Tes cours restent privés, liés à ton compte' },
-]
+// Le crayon du logo se pose au bout de ce qu'on écrit et suit le texte.
+let ruler
+function textWidth(input) {
+    ruler ??= document.createElement('canvas').getContext('2d')
+    ruler.font = getComputedStyle(input).font
+    return ruler.measureText(input.type === 'password' ? '•'.repeat(input.value.length) : input.value).width
+}
+
+function usePencil() {
+    const [pencil, setPencil] = useState({ x: 0, y: 0, visible: false, strokes: 0 })
+
+    function follow(e) {
+        const input = e.target
+        if (input.tagName !== 'INPUT') return
+        const box = input.getBoundingClientRect()
+        const form = e.currentTarget.getBoundingClientRect()
+        const room = input.clientWidth - parseFloat(getComputedStyle(input).paddingRight) - 6
+        setPencil((p) => ({
+            x: box.left - form.left + Math.min(textWidth(input), room) + 5,
+            y: box.bottom - form.top - 7,
+            visible: true,
+            strokes: p.strokes + (e.type === 'input' ? 1 : 0),
+        }))
+    }
+
+    return {
+        pencil,
+        handlers: { onFocus: follow, onInput: follow, onBlur: () => setPencil((p) => ({ ...p, visible: false })) },
+    }
+}
+
+function Pencil({ x, y, visible, strokes }) {
+    return (
+        <span className={`auth-pencil ${visible ? 'is-visible' : ''}`} style={{ transform: `translate(${x}px, ${y}px)` }} aria-hidden="true">
+            {/* La clé change à chaque lettre : le petit mouvement d'écriture repart */}
+            <svg key={strokes} className={strokes ? 'is-writing' : ''} viewBox="0 0 34 34">
+                <g transform="rotate(45 2 32)">
+                    <rect x="-2.500" y="-9" width="9" height="6" rx="2" fill="#FF7A59" />
+                    <rect x="-2.500" y="-4" width="9" height="26" fill="var(--color-primary)" />
+                    <path d="M-2.500 22h9L2 32Z" fill="#FFD9A8" />
+                    <path d="M.4 28.500h3.200L2 32Z" fill="var(--ink)" />
+                </g>
+            </svg>
+        </span>
+    )
+}
 
 function GoogleLogo() {
     return (
@@ -33,6 +75,10 @@ function AuthPage({ mode, errorCode }) {
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState(null)
 
+    const { pencil, handlers } = usePencil()
+    // L'étiquette du cahier se remplit pendant la saisie
+    const owner = isRegister ? name.trim() : email.trim().split('@')[0]
+
     const urlError = errorCode ? authErrorMessage(errorCode) : null
 
     async function handleSubmit(e) {
@@ -50,31 +96,34 @@ function AuthPage({ mode, errorCode }) {
     }
 
     return (
-        <div className='auth-page'>
-            <aside className='auth-brand'>
-                <a href="#/" className='auth-logo' aria-label="Retour à l'accueil de Blocuso">
-                    <Logo variant="negative" size={28} />
-                </a>
-                <div className='auth-brand-body'>
-                    <h1>Révise plus vite, retiens mieux.</h1>
-                    <ul className='auth-features'>
-                        {features.map((f) => (
-                            <li key={f.text}>
-                                <span className='auth-feature-icon'><Icon name={f.icon} size={16} /></span>
-                                {f.text}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            </aside>
+        <div className={`auth-page ${isRegister ? 'is-new' : ''}`}>
+            <div className='auth-book'>
+                <aside className='auth-cover'>
+                    <a href="#/" className='auth-logo' aria-label="Retour à l'accueil de Blocuso">
+                        <Logo variant="negative" size={28} />
+                    </a>
+                    <div className='auth-label' aria-hidden="true">
+                        <span>Ce cahier appartient à</span>
+                        <strong>{owner}</strong>
+                    </div>
+                    <div className='auth-desk' aria-hidden="true">
+                        <Tasse />
+                        <TailleCrayon />
+                        <Gomme />
+                    </div>
+                </aside>
 
-            <main className='auth-main'>
-                <div className='auth-card'>
-                    <h2>{isRegister ? 'Crée ton compte' : 'Content de te revoir'}</h2>
-                    <p className='panel-sub'>
+                <main className='auth-sheet'>
+                    <nav className='auth-tabs' aria-label="Connexion ou inscription">
+                        <a href="#/connexion" aria-current={isRegister ? undefined : 'page'}>Se connecter</a>
+                        <a href="#/inscription" aria-current={isRegister ? 'page' : undefined}>S'inscrire</a>
+                    </nav>
+
+                    <h1>{isRegister ? 'Ton nouveau cahier' : 'Content de te revoir'}</h1>
+                    <p className='auth-intro'>
                         {isRegister
-                            ? 'Quelques secondes et tu peux importer ton premier cours.'
-                            : 'Connecte-toi pour retrouver tes cours et tes flashcards.'}
+                            ? 'Crée ton compte, puis importe ton premier cours.'
+                            : 'Tes cours et tes flashcards sont restés à la bonne page.'}
                     </p>
 
                     {sessionError && (
@@ -95,7 +144,7 @@ function AuthPage({ mode, errorCode }) {
                         </>
                     )}
 
-                    <form className='auth-form' onSubmit={handleSubmit}>
+                    <form className='auth-form' onSubmit={handleSubmit} {...handlers}>
                         {isRegister && (
                             <div className='field'>
                                 <label className='field-label' htmlFor="auth-name">Prénom ou pseudo</label>
@@ -139,22 +188,15 @@ function AuthPage({ mode, errorCode }) {
                             <ErrorBanner error={error} />
                         </div>
 
-                        <button className='btn btn-primary auth-submit' disabled={submitting}>
+                        <button className='btn auth-submit' disabled={submitting}>
                             {submitting
                                 ? (isRegister ? 'Création du compte…' : 'Connexion…')
                                 : (isRegister ? 'Créer mon compte' : 'Se connecter')}
                         </button>
+                        <Pencil {...pencil} />
                     </form>
-
-                    <p className='auth-switch'>
-                        {isRegister ? (
-                            <>Déjà un compte ? <a href="#/connexion">Se connecter</a></>
-                        ) : (
-                            <>Pas encore de compte ? <a href="#/inscription">S'inscrire</a></>
-                        )}
-                    </p>
-                </div>
-            </main>
+                </main>
+            </div>
         </div>
     )
 }

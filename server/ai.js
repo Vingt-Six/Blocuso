@@ -173,7 +173,14 @@ ${type === 'qcm' || type === 'examen_blanc' ? QCM_RULES : ''}`,
         },
     ]
     const result = await generateJson({ content, schema: EXAM_SCHEMA })
-    return { title: result.title, questions: result.questions.map(cleanQuestion) }
+    return { title: result.title, questions: keepCount(result.questions, count).map(cleanQuestion) }
+}
+
+// L'IA ne compte pas toujours juste. S'il y a trop de questions, on en retire à intervalles
+// réguliers : l'ordre est gardé et tout le cours reste couvert, y compris la fin.
+export function keepCount(items, count) {
+    if (items.length <= count) return items
+    return Array.from({ length: count }, (_, i) => items[Math.floor((i * items.length) / count)])
 }
 
 function cleanQuestion(q) {
@@ -273,5 +280,5 @@ export async function generateFlashcards(course, { count, existing }) {
         },
     ]
     const result = await generateJson({ content, schema: FLASHCARDS_SCHEMA })
-    return result.cards
+    return keepCount(result.cards, count)
 }

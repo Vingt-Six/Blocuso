@@ -2,12 +2,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { Router } from 'express'
 import multer from 'multer'
-import { db, save, newId, UPLOADS_DIR } from '../db.js'
+import { db, newId, UPLOADS_DIR } from '../db.js'
 import { HttpError, route } from '../http.js'
 import { LIMITS } from '../config.js'
 import { aiLimiter, uploadLimiter } from '../limits.js'
 import { EXAM_TYPES, SUPPORTED_EXTENSIONS, generateExam, generateFlashcards, gradeOpenAnswers } from '../ai.js'
 import { docxIsReasonable } from '../docx.js'
+import { countPages } from '../pages.js'
+import { limitsFor, usageFor, withDailyQuota } from '../quotas.js'
 
 export const MAX_TOTAL_SIZE = 30 * 1024 * 1024 // limite de l'API Claude : 32 Mo par requête
 const MAX_REQUEST_SIZE = 31 * 1024 * 1024 // fichiers + enveloppe multipart
@@ -19,10 +21,15 @@ const upload = multer({
     limits: { fileSize: MAX_TOTAL_SIZE, files: 10, fields: 5, fieldSize: 1024 },
 })
 
+// Limites du compte connecté (null = sans limite)
+router.get('/usage', (req, res) => {
+    res.json(usageFor(req.user))
+})
+
 // Une ressource qui n'appartient pas à l'utilisateur répond « introuvable »,
 // comme si elle n'existait pas.
-function findOwned(req, collection, id, label) {
-    const item = db[collection].find((x) => x.id === id && x.userId === req.user.id)
+function findOwned(req, table, id, label) {
+    const item = db.get(`SELECT * FROM ${table} WHERE id = ? AND userId = ?`, id, req.user.id)
     if (!item) throw new HttpError(404, `${label} introuvable.`)
     return item
 }
@@ -55,49 +62,63 @@ function isUtf8Text(buf) {
 
 // ---------- Cours ----------
 
-function courseSummary(course) {
-    const attempts = db.attempts.filter((a) => a.courseId === course.id)
-    return {
-        id: course.id,
-        title: course.title,
-        files: course.files,
-        createdAt: course.createdAt,
-        examCount: db.exams.filter((e) => e.courseId === course.id).length,
-        attemptCount: attempts.length,
-        flashcardCount: db.flashcards.filter((f) => f.courseId === course.id).length,
-        bestScore: attempts.length ? Math.max(...attempts.map((a) => a.percent)) : null,
-    }
+// À compléter par une condition sur c (cours)
+const COURSE_SUMMARY = `
+    SELECT c.id, c.title, c.files, c.createdAt,
+           (SELECT count(*) FROM exams WHERE courseId = c.id) AS examCount,
+           (SELECT count(*) FROM attempts WHERE courseId = c.id) AS attemptCount,
+           (SELECT count(*) FROM flashcards WHERE courseId = c.id) AS flashcardCount,
+           (SELECT max(percent) FROM attempts WHERE courseId = c.id) AS bestScore
+    FROM courses c`
+
+function courseSummary(id) {
+    return db.get(`${COURSE_SUMMARY} WHERE c.id = ?`, id)
 }
 
 router.get('/courses', (req, res) => {
-    const courses = db.courses
-        .filter((c) => c.userId === req.user.id)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    res.json(courses.map(courseSummary))
+    res.json(db.all(`${COURSE_SUMMARY} WHERE c.userId = ? ORDER BY c.createdAt DESC, c.rowid`, req.user.id))
 })
 
 router.get('/courses/:id', (req, res) => {
     const course = findOwned(req, 'courses', req.params.id, 'Cours')
-    const exams = db.exams
-        .filter((e) => e.courseId === course.id)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .map(({ questions, userId: _userId, ...exam }) => { // eslint-disable-line no-unused-vars
-            const attempts = db.attempts.filter((a) => a.examId === exam.id)
-            return {
-                ...exam,
-                questionCount: questions.length,
-                attemptCount: attempts.length,
-                bestScore: attempts.length ? Math.max(...attempts.map((a) => a.percent)) : null,
-            }
-        })
-    res.json({ ...courseSummary(course), exams })
+    const exams = db.all(`
+        SELECT e.id, e.courseId, e.type, e.typeLabel, e.difficulty, e.durationMinutes, e.title, e.createdAt,
+               json_array_length(e.questions) AS questionCount,
+               (SELECT count(*) FROM attempts WHERE examId = e.id) AS attemptCount,
+               (SELECT max(percent) FROM attempts WHERE examId = e.id) AS bestScore
+        FROM exams e WHERE e.courseId = ? ORDER BY e.createdAt DESC, e.rowid`, course.id)
+    res.json({ ...courseSummary(course.id), exams })
 })
+
+const MB = 1024 * 1024
+const ENVELOPE = MAX_REQUEST_SIZE - MAX_TOTAL_SIZE
+
+function maxUploadMb(user) {
+    return Math.min(limitsFor(user).uploadMb ?? Infinity, MAX_TOTAL_SIZE / MB)
+}
+
+const tooHeavy = (maxMb) => `Les fichiers dépassent ${maxMb} Mo au total.`
+
+async function checkPages(files, maxPages) {
+    let total = 0
+    for (const f of files) {
+        try {
+            total += await countPages(path.extname(f.originalname).toLowerCase(), f.buffer)
+        } catch {
+            throw new HttpError(400, `Impossible de lire « ${f.originalname} » : le fichier est abîmé ou protégé par un mot de passe.`)
+        }
+    }
+    if (total > maxPages) {
+        throw new HttpError(400, `Ce cours fait environ ${total} pages, la limite est de ${maxPages}. Importe-le chapitre par chapitre.`)
+    }
+}
 
 // Refus avant que multer ne lise le corps : taille annoncée trop grande ou inconnue
 function checkUploadSize(req, res, next) {
     const length = Number(req.get('content-length'))
     if (!Number.isFinite(length) || length <= 0) throw new HttpError(411, "Taille de l'envoi inconnue.")
-    if (length > MAX_REQUEST_SIZE) throw new HttpError(413, 'Les fichiers dépassent 30 Mo au total.')
+    const maxMb = maxUploadMb(req.user)
+    if (length > maxMb * MB + ENVELOPE) throw new HttpError(413, tooHeavy(maxMb))
     next()
 }
 
@@ -136,7 +157,8 @@ router.post('/courses', checkUploadSize, uploadLimiter, limitConcurrentUploads, 
     if (files.length === 0) throw new HttpError(400, 'Aucun fichier reçu.')
 
     const total = files.reduce((sum, f) => sum + f.size, 0)
-    if (total > MAX_TOTAL_SIZE) throw new HttpError(400, 'Les fichiers dépassent 30 Mo au total.')
+    const maxMb = maxUploadMb(req.user)
+    if (total > maxMb * MB) throw new HttpError(400, tooHeavy(maxMb))
 
     for (const f of files) {
         // multer décode les noms en latin1 : on les remet en UTF-8 pour les accents
@@ -150,6 +172,20 @@ router.post('/courses', checkUploadSize, uploadLimiter, limitConcurrentUploads, 
         }
         if (ext === '.docx' && !docxIsReasonable(f.buffer)) {
             throw new HttpError(400, `Le document « ${f.originalname} » est invalide ou trop volumineux une fois décompressé.`)
+        }
+    }
+
+    const { pages: maxPages } = limitsFor(req.user)
+    if (maxPages !== null) await checkPages(files, maxPages)
+
+    // Plafond par compte : sans lui, quelques comptes suffiraient à remplir le disque du serveur
+    const { storageMb } = limitsFor(req.user)
+    if (storageMb !== null) {
+        const { used } = db.get(`
+            SELECT coalesce(sum(json_extract(f.value, '$.size')), 0) AS used
+            FROM courses c, json_each(c.files) f WHERE c.userId = ?`, req.user.id)
+        if (used + total > storageMb * MB) {
+            throw new HttpError(400, `Ton espace est plein (${storageMb} Mo). Supprime un cours dont tu n'as plus besoin.`)
         }
     }
 
@@ -172,27 +208,22 @@ router.post('/courses', checkUploadSize, uploadLimiter, limitConcurrentUploads, 
         files: storedFiles,
         createdAt: new Date().toISOString(),
     }
-    db.courses.push(course)
-    save()
-    res.status(201).json(courseSummary(course))
+    db.insert('courses', course)
+    res.status(201).json(courseSummary(id))
 }))
 
 router.patch('/courses/:id', (req, res) => {
     const course = findOwned(req, 'courses', req.params.id, 'Cours')
     if (typeof req.body?.title === 'string' && req.body.title.trim()) {
-        course.title = req.body.title.trim().slice(0, 120)
-        save()
+        db.update('courses', course.id, { title: req.body.title.trim().slice(0, 120) })
     }
-    res.json(courseSummary(course))
+    res.json(courseSummary(course.id))
 })
 
 router.delete('/courses/:id', (req, res) => {
     const course = findOwned(req, 'courses', req.params.id, 'Cours')
-    db.courses = db.courses.filter((c) => c.id !== course.id)
-    db.exams = db.exams.filter((e) => e.courseId !== course.id)
-    db.attempts = db.attempts.filter((a) => a.courseId !== course.id)
-    db.flashcards = db.flashcards.filter((f) => f.courseId !== course.id)
-    save()
+    // Examens, résultats et flashcards partent avec (ON DELETE CASCADE)
+    db.run('DELETE FROM courses WHERE id = ?', course.id)
     fs.rmSync(path.join(UPLOADS_DIR, course.id), { recursive: true, force: true })
     res.status(204).end()
 })
@@ -213,7 +244,8 @@ router.post('/courses/:id/exams', (req, res, next) => {
     if (!Object.hasOwn(EXAM_TYPES, type)) throw new HttpError(400, 'Type de test inconnu.')
     if (!['facile', 'moyen', 'difficile'].includes(difficulty)) throw new HttpError(400, 'Difficulté inconnue.')
 
-    const generated = await generateExam(course, { type, count, difficulty })
+    const generated = await withDailyQuota(req.user, 'test', () => generateExam(course, { type, count, difficulty }))
+    findOwned(req, 'courses', course.id, 'Cours') // supprimé pendant la génération ?
     const exam = {
         id: newId(),
         userId: req.user.id,
@@ -229,8 +261,7 @@ router.post('/courses/:id/exams', (req, res, next) => {
         questions: generated.questions,
         createdAt: new Date().toISOString(),
     }
-    db.exams.push(exam)
-    save()
+    db.insert('exams', exam)
     res.status(201).json({ ...examView(exam), questions: exam.questions.map(questionWithoutAnswer) })
 }))
 
@@ -242,15 +273,13 @@ function questionWithoutAnswer({ type, question, options, topic }) {
 
 router.get('/exams/:id', (req, res) => {
     const exam = findOwned(req, 'exams', req.params.id, 'Examen')
-    const course = db.courses.find((c) => c.id === exam.courseId)
-    res.json({ ...examView(exam), questions: exam.questions.map(questionWithoutAnswer), courseTitle: course?.title })
+    const course = db.get('SELECT title FROM courses WHERE id = ?', exam.courseId)
+    res.json({ ...examView(exam), questions: exam.questions.map(questionWithoutAnswer), courseTitle: course.title })
 })
 
 router.delete('/exams/:id', (req, res) => {
     const exam = findOwned(req, 'exams', req.params.id, 'Examen')
-    db.exams = db.exams.filter((e) => e.id !== exam.id)
-    db.attempts = db.attempts.filter((a) => a.examId !== exam.id)
-    save()
+    db.run('DELETE FROM exams WHERE id = ?', exam.id) // et ses résultats (ON DELETE CASCADE)
     res.status(204).end()
 })
 
@@ -309,6 +338,7 @@ router.post('/exams/:id/attempts', aiLimiterIfOpenQuestions, route(async (req, r
             results[q.index].score = grade?.score ?? 0
             results[q.index].feedback = grade?.feedback ?? 'Pas de réponse.'
         }
+        findOwned(req, 'exams', exam.id, 'Examen') // supprimé pendant la correction ?
     }
 
     const points = results.reduce((sum, r) => sum + r.score, 0)
@@ -325,32 +355,31 @@ router.post('/exams/:id/attempts', aiLimiterIfOpenQuestions, route(async (req, r
         durationSeconds: Number.isFinite(duration) && duration > 0 ? Math.round(duration) : null,
         createdAt: new Date().toISOString(),
     }
-    db.attempts.push(attempt)
-    save()
+    db.insert('attempts', attempt)
     const { userId: _userId, ...view } = attempt // eslint-disable-line no-unused-vars
     res.status(201).json(view)
 }))
 
 router.get('/attempts', (req, res) => {
-    const attempts = db.attempts
-        .filter((a) => a.userId === req.user.id)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .map(({ results: _results, userId: _userId, ...a }) => { // eslint-disable-line no-unused-vars
-            const exam = db.exams.find((e) => e.id === a.examId)
-            const course = db.courses.find((c) => c.id === a.courseId)
-            return { ...a, examTitle: exam?.title, typeLabel: exam?.typeLabel, courseTitle: course?.title }
-        })
-    res.json(attempts)
+    res.json(db.all(`
+        SELECT a.id, a.examId, a.courseId, a.points, a.total, a.percent, a.durationSeconds, a.createdAt,
+               e.title AS examTitle, e.typeLabel, c.title AS courseTitle
+        FROM attempts a JOIN exams e ON e.id = a.examId JOIN courses c ON c.id = a.courseId
+        WHERE a.userId = ? ORDER BY a.createdAt DESC, a.rowid`, req.user.id))
 })
 
 router.get('/attempts/:id', (req, res) => {
     const { userId: _userId, ...attempt } = findOwned(req, 'attempts', req.params.id, 'Résultat') // eslint-disable-line no-unused-vars
-    const exam = db.exams.find((e) => e.id === attempt.examId)
-    const course = db.courses.find((c) => c.id === attempt.courseId)
-    res.json({ ...attempt, exam: exam && examView(exam), courseTitle: course?.title })
+    const exam = db.get('SELECT * FROM exams WHERE id = ?', attempt.examId)
+    const course = db.get('SELECT title FROM courses WHERE id = ?', attempt.courseId)
+    res.json({ ...attempt, exam: examView(exam), courseTitle: course.title })
 })
 
 // ---------- Flashcards ----------
+
+function courseCards(courseId) {
+    return db.all('SELECT * FROM flashcards WHERE courseId = ? ORDER BY rowid', courseId)
+}
 
 function cardView({ userId: _userId, ...card }) { // eslint-disable-line no-unused-vars
     return card
@@ -376,7 +405,7 @@ function makeCard(req, courseId, { front, back, topic }, source) {
 
 router.get('/courses/:id/flashcards', (req, res) => {
     const course = findOwned(req, 'courses', req.params.id, 'Cours')
-    res.json(db.flashcards.filter((f) => f.courseId === course.id).map(cardView))
+    res.json(courseCards(course.id).map(cardView))
 })
 
 router.post('/courses/:id/flashcards/generate', (req, res, next) => {
@@ -385,11 +414,11 @@ router.post('/courses/:id/flashcards/generate', (req, res, next) => {
 }, aiLimiter, route(async (req, res) => {
     const course = findOwned(req, 'courses', req.params.id, 'Cours')
     const count = Math.max(5, Math.min(60, Number(req.body?.count) || 20))
-    const existing = db.flashcards.filter((f) => f.courseId === course.id)
-    const cards = (await generateFlashcards(course, { count, existing }))
+    const existing = courseCards(course.id)
+    const cards = (await withDailyQuota(req.user, 'flashcards', () => generateFlashcards(course, { count, existing })))
         .map((c) => makeCard(req, course.id, c, 'ai'))
-    db.flashcards.push(...cards)
-    save()
+    findOwned(req, 'courses', course.id, 'Cours') // supprimé pendant la génération ?
+    db.transaction(() => cards.forEach((c) => db.insert('flashcards', c)))
     res.status(201).json(cards.map(cardView))
 }))
 
@@ -397,8 +426,7 @@ router.post('/courses/:id/flashcards', (req, res) => {
     const course = findOwned(req, 'courses', req.params.id, 'Cours')
     const card = makeCard(req, course.id, req.body ?? {}, 'manual')
     if (!card.front || !card.back) throw new HttpError(400, 'Le recto et le verso sont obligatoires.')
-    db.flashcards.push(card)
-    save()
+    db.insert('flashcards', card)
     res.status(201).json(cardView(card))
 })
 
@@ -411,16 +439,14 @@ router.patch('/flashcards/:id', (req, res) => {
     if (typeof body.topic === 'string') changes.topic = cleanText(body.topic, 120)
     if (changes.front === '' || changes.back === '') throw new HttpError(400, 'Le recto et le verso sont obligatoires.')
     if (Number.isInteger(body.mastery)) changes.mastery = Math.max(0, Math.min(5, body.mastery))
-    Object.assign(card, changes)
-    card.updatedAt = new Date().toISOString()
-    save()
-    res.json(cardView(card))
+    changes.updatedAt = new Date().toISOString()
+    db.update('flashcards', card.id, changes)
+    res.json(cardView({ ...card, ...changes }))
 })
 
 router.delete('/flashcards/:id', (req, res) => {
     const card = findOwned(req, 'flashcards', req.params.id, 'Flashcard')
-    db.flashcards = db.flashcards.filter((f) => f.id !== card.id)
-    save()
+    db.run('DELETE FROM flashcards WHERE id = ?', card.id)
     res.status(204).end()
 })
 
