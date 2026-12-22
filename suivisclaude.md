@@ -320,3 +320,28 @@ Donc avec Haiku, 1 000 générations ≈ 6 $ ; avec Sonnet ≈ 110 $. Quand on r
 - **Animations douces** : les blocs apparaissent quand on défile. Elles sont coupées si l'ordinateur de la personne demande moins d'animations (réglage d'accessibilité).
 - **Logo de la charte** : nouveau composant `src/components/ui/Logo.jsx` (le crayon qui trace le « b »), utilisé sur la page d'accueil et sur la page de connexion. Cliquer dessus sur la page de connexion ramène à l'accueil.
 - Si le serveur ne répond pas, on reste sur la page de connexion, pour que le message d'erreur et le bouton « Réessayer » restent visibles.
+
+## Demande — 22 décembre 2026 (page d'accueil, version 2)
+
+> j'aime bien ma page d'accueil, pourrait tu faire un truc vraiment cool sans que ça fasse IA stp, les patterne revienne souvent, les card, les icons et tout, déjà j'aimerais que tu trouves d'autres icon (un peu cool ou original). et faut que l'expérience utilisateur soit trop cool.
+
+## Ce qui a été fait
+
+- **L'idée** : la page d'accueil est devenue un mini examen blanc. Le visiteur répond en descendant et reçoit sa note sur 20 tout en bas.
+- **La fiche de cours** : un petit cours surligné se transforme en texte à trous. Les mots quittent le texte et le visiteur les remet en place, puis c'est corrigé.
+- **Vrai ou faux** : deux moitiés d'écran géantes. La réponse s'ouvre depuis l'endroit cliqué.
+- **Flashcards** : une pile à trier, on jette la carte à droite (je savais) ou à gauche (à revoir).
+- **Copie corrigée** : un exemple de réponse avec les remarques dans la marge rouge.
+- **Nouvelles icônes** : des fournitures dessinées pour Blocuso dans le style du logo (`src/pages/landing/Fournitures.jsx`).
+- **À savoir** : la police des titres n'a pas de lettres accentuées. Il faut donc écrire les gros titres sans accents, ou changer de police un jour.
+
+## Demande — 22 décembre 2026 (page d'accueil, version 3)
+
+> j'aime bien mais c'est trop gros, et je trouve ça fait pas trop page d'accueil, mais je veux pas une page d'accueil générique non plus
+
+## Ce qui a été fait
+
+- **Plus petit** : les titres et les textes sont réduits, et le contenu tient dans une largeur de 1120 px.
+- **Une vraie page d'accueil** : la promesse et le bouton « Créer mon compte » d'abord, la fiche à essayer à côté, puis « Comment ça marche » en 4 étapes. Le menu mène à chaque partie.
+- **Questions pratiques** : fichiers acceptés, types de questions, fiabilité de l'IA, qui voit les cours.
+- **Gardé** : la fiche à trous, le vrai ou faux, la pile de cartes, la copie corrigée et la note sur 20, qui sert maintenant à inviter à s'inscrire.
