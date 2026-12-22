@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import './Sidebar.css'
 import UserMenu from './UserMenu'
 
-const STORAGE_KEY = 'f4l-sidebar-collapsed'
+const STORAGE_KEY = 'blocuso-sidebar-collapsed'
 
 const links = [
     {
@@ -73,9 +73,9 @@ function Sidebar({ active, isAdmin }) {
     return (
         <aside className={`sidebar${collapsed ? ' is-collapsed' : ''}`}>
             <div className='sidebar-header'>
-                <a href="#/" className='sidebar-logo' aria-label='Fast4Learn, accueil'>
-                    <span className='sidebar-logo-mark'>4</span>
-                    <h1 className='sidebar-label'>Fast4Learn</h1>
+                <a href="#/" className='sidebar-logo' aria-label='Blocuso, accueil'>
+                    <span className='sidebar-logo-mark'>B</span>
+                    <h1 className='sidebar-label'>Blocuso</h1>
                 </a>
                 <button
                     className='sidebar-toggle'

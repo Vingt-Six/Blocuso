@@ -58,7 +58,7 @@ router.post('/register', rejectOversized, registerLimiter, route(async (req, res
     res.status(201).json({ user: publicUser(user) })
 }))
 
-// Ce navigateur s'est-il déjà connecté avec succès à ce compte ? (cookie signé f4l_device)
+// Ce navigateur s'est-il déjà connecté avec succès à ce compte ? (cookie signé blocuso_device)
 function detectTrustedDevice(req, res, next) {
     const email = normalizeEmail(req.body?.email)
     const user = email ? findUserByEmail(email) : null
@@ -145,7 +145,7 @@ router.get('/google/callback', route(async (req, res) => {
         if (entry.mode === 'reauth') {
             // Google ne renvoie pas toujours auth_time. S'il est présent, il doit être récent ;
             // s'il est absent, on accepte : ce flux vient d'être mené à bout avec un state et
-            // un nonce neufs, liés à cette session et à ce navigateur (cookie f4l_oauth).
+            // un nonce neufs, liés à cette session et à ce navigateur (cookie blocuso_oauth).
             const recent = !profile.authTime || Date.now() - profile.authTime < REAUTH_MAX_AGE
             if (profile.sub !== user.googleId || !recent) return fail('reauth')
             req.session.reauthUntil = new Date(Date.now() + REAUTH_VALIDITY).toISOString()

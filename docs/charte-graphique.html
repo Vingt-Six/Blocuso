@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charte graphique Blocuso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#241F3D;--v:#6C5CE7;--vd:#5A4BD6;--lime:#C6F432;--lav:#F3F0FF;--coral:#FF7A59;--ok:#2E9E6B;--bd:#E6E1FA}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:#fff}
+main{max-width:980px;margin:0 auto;padding:40px 24px 80px}
+h1,h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+h1{font-size:44px;margin:0}
+h2{font-size:30px;margin:56px 0 12px;padding-top:32px;border-top:1px solid var(--bd)}
+h3{font-size:18px;font-weight:600;margin:28px 0 8px}
+p{margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{background:var(--lav);font-weight:600}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--lav);padding:1px 5px;border-radius:4px}
+.hero{background:var(--ink);color:#fff;border-radius:20px;padding:40px;display:flex;flex-direction:column;gap:14px}
+.hero .lg svg{height:84px;width:auto}
+.hero p{color:#D9D3F5;margin:0}
+.top{display:flex;justify-content:flex-end;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin:16px 0}
+.card{border:1px solid var(--bd);border-radius:16px;overflow:hidden;background:#fff}
+.prev{height:150px;display:flex;align-items:center;justify-content:center;padding:18px}
+.prev svg{max-width:100%;max-height:112px;width:auto;height:auto}
+.meta{padding:12px 14px;font-size:14px}
+.meta b{display:block;font-weight:600}
+.meta span{display:block;color:#5d5878;font-size:13px;margin-bottom:8px}
+.btn{font:500 13px Inter,sans-serif;border:0;border-radius:10px;padding:7px 12px;margin:0 6px 6px 0;cursor:pointer;background:var(--v);color:#fff}
+.btn:hover{background:var(--vd)}
+.btn.alt{background:var(--lav);color:var(--ink)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:16px 0}
+.sw div{border-radius:12px;height:88px;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;font-size:13px;font-weight:500;line-height:1.3}
+.dont{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;padding:0;list-style:none}
+.dont li{background:#FFF3EF;border-radius:10px;padding:10px 12px;font-size:14px}
+.note{background:var(--lav);border-radius:12px;padding:12px 16px;font-size:14px}
+@media print{.btn,.noprint{display:none!important}h2{break-before:page;border:0;margin-top:0}.card,table,.sw{break-inside:avoid}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<div class="top noprint"><button class="btn" onclick="window.print()">Exporter en PDF</button></div>
+
+<div class="hero">
+  <div class="lg" id="hero"></div>
+  <h1>Charte graphique</h1>
+  <p>Ton cours devient un examen blanc en 2 minutes. · Version 1.0 · décembre 2026</p>
+</div>
+
+<h2>1. La marque</h2>
+<table>
+<tr><th>Nom</th><td>Blocuso, écrit en minuscules dans le logo (<code>blocuso</code>). Dans une phrase, on écrit « Blocuso ».</td></tr>
+<tr><th>Origine</th><td>Le <i>blocus</i>, la période de révision intensive des étudiants belges</td></tr>
+<tr><th>Promesse</th><td>Ton cours devient un examen blanc en 2 minutes.</td></tr>
+<tr><th>Signature</th><td>« Bon blocus. »</td></tr>
+<tr><th>Personnalité</th><td>Un pote de blocus : malin, encourageant, efficace. Jamais scolaire.</td></tr>
+<tr><th>Public</th><td>Étudiants du secondaire et du supérieur, d'abord en Belgique et dans le monde francophone</td></tr>
+</table>
+
+<h2>2. Le logo</h2>
+<h3>Le concept</h3>
+<p>Un crayon penché trace la boucle d'un « b ». Le crayon forme la barre de la lettre, et le trait qui sort de sa pointe forme le rond. La boucle reste ouverte : le geste est en cours. Le logo raconte trois choses à la fois : <b>écrire</b> (l'examen), <b>créer</b> (le trait en train de naître) et <b>b</b> (Blocuso).</p>
+<h3>Comment il est construit (grille de 64 × 64)</h3>
+<table>
+<tr><th>La boucle</th><td>Trait de 9 unités, extrémités arrondies. Elle part de la pointe du crayon et reste ouverte en haut.</td></tr>
+<tr><th>Le crayon</th><td>12 unités de large, pivoté de 12° autour de sa pointe. On le pivote, on ne le déforme jamais en italique.</td></tr>
+<tr><th>Le nom</th><td>Bricolage Grotesque 800, espacement des lettres −1 %. Le « o » final prend la couleur d'accent.</td></tr>
+<tr><th>L'alignement</th><td>Le symbole fait 1,3 fois la hauteur des lettres sans jambage (le x-height). Le bas de la boucle est posé sur la ligne de base du texte.</td></tr>
+</table>
+<h3>Les versions</h3>
+<div class="grid" id="versions"></div>
+<table>
+<tr><th>Version</th><th>Usage</th></tr>
+<tr><td>Principale</td><td>Version par défaut : site, en-tête de l'app, documents</td></tr>
+<tr><td>Négative</td><td>Sur fond encre ou sur une photo sombre</td></tr>
+<tr><td>Mono encre</td><td>Impression en une couleur, tampon, gravure</td></tr>
+<tr><td>Mono blanc</td><td>Sur un fond coloré ou une photo</td></tr>
+<tr><td>Symbole seul</td><td>Avatar, icône, petits espaces</td></tr>
+</table>
+<h3>Zone de protection et tailles minimales</h3>
+<p>Laisse autour du logo un espace vide au moins égal à la largeur du crayon. Le logo horizontal doit faire au moins 100 px de large (25 mm à l'impression), le symbole seul au moins 24 px. En dessous, utilise le favicon.</p>
+<h3>Ce qu'il ne faut pas faire</h3>
+<ul class="dont">
+<li>Incliner le crayon en italique (déformation) au lieu de le pivoter</li>
+<li>Fermer la boucle, ou la détacher de la pointe du crayon</li>
+<li>Ajouter une étoile ou un autre élément dans la boucle</li>
+<li>Changer les couleurs en dehors des versions prévues</li>
+<li>Ajouter une ombre, un dégradé, un contour ou un effet 3D</li>
+<li>Mettre une majuscule au nom dans le logo, ou changer la police</li>
+<li>Poser le logo en couleur sur du violet ou du citron</li>
+<li>Écrire « Blokuso » : jamais de k</li>
+</ul>
+
+<h2>3. Les couleurs</h2>
+<div class="sw">
+<div style="background:#241F3D;color:#fff">Encre<br>#241F3D</div>
+<div style="background:#6C5CE7;color:#fff">Violet<br>#6C5CE7</div>
+<div style="background:#5A4BD6;color:#fff">Violet foncé<br>#5A4BD6</div>
+<div style="background:#C6F432;color:#241F3D">Citron<br>#C6F432</div>
+<div style="background:#F3F0FF;color:#241F3D;border:1px solid #E6E1FA">Lavande<br>#F3F0FF</div>
+<div style="background:#FF7A59;color:#241F3D">Corail<br>#FF7A59</div>
+<div style="background:#2E9E6B;color:#fff">Vert<br>#2E9E6B</div>
+<div style="background:#FFD9A8;color:#241F3D">Bois<br>#FFD9A8</div>
+</div>
+<table>
+<tr><th>Nom</th><th>HEX</th><th>RGB</th><th>Rôle</th><th>Part de l'espace</th></tr>
+<tr><td>Encre</td><td><code>#241F3D</code></td><td>36, 31, 61</td><td>Texte, fonds sombres</td><td>~25 %</td></tr>
+<tr><td>Violet</td><td><code>#6C5CE7</code></td><td>108, 92, 231</td><td>Marque, boutons principaux</td><td>~10 %</td></tr>
+<tr><td>Violet foncé</td><td><code>#5A4BD6</code></td><td>90, 75, 214</td><td>Survol des boutons, liens</td><td>ponctuel</td></tr>
+<tr><td>Citron</td><td><code>#C6F432</code></td><td>198, 244, 50</td><td>« o » de la version négative, badges, surlignage</td><td>~5 %</td></tr>
+<tr><td>Lavande</td><td><code>#F3F0FF</code></td><td>243, 240, 255</td><td>Fonds clairs</td><td>~60 % (avec le blanc)</td></tr>
+<tr><td>Corail</td><td><code>#FF7A59</code></td><td>255, 122, 89</td><td>Gomme du crayon, « À revoir »</td><td>feedback uniquement</td></tr>
+<tr><td>Vert</td><td><code>#2E9E6B</code></td><td>46, 158, 107</td><td>« Je savais », bonnes réponses</td><td>feedback uniquement</td></tr>
+<tr><td>Bois</td><td><code>#FFD9A8</code></td><td>255, 217, 168</td><td>Pointe du crayon</td><td>uniquement dans le logo</td></tr>
+</table>
+<div class="note">Lisibilité (règles WCAG) : le texte blanc sur violet est lisible (4,8:1), le texte encre sur citron très lisible (12:1). Pas de texte en citron, corail ou vert sur fond blanc. Les liens s'écrivent en violet foncé.</div>
+<h3>Les palettes alternatives</h3>
+<p>Elles servent à remplacer le violet si tu changes d'avis, ou de thèmes par matière dans l'app (par exemple océan pour les sciences, forêt pour la biologie, framboise pour les langues, soleil pour l'histoire).</p>
+<div class="grid" id="alts"></div>
+<table>
+<tr><th>Palette</th><th>Principale</th><th>Accent</th><th>Gomme</th><th>Encre</th><th>Fond</th></tr>
+<tr><td>Océan</td><td><code>#1E6BFF</code></td><td><code>#3DD9C5</code></td><td><code>#FF8A3D</code></td><td><code>#0B1F3A</code></td><td><code>#EEF4FF</code></td></tr>
+<tr><td>Forêt</td><td><code>#1F8A5B</code></td><td><code>#FFD23F</code></td><td><code>#FF7A59</code></td><td><code>#0F2A1E</code></td><td><code>#EEF8F1</code></td></tr>
+<tr><td>Framboise</td><td><code>#D63B76</code></td><td><code>#FFD23F</code></td><td><code>#FFB347</code></td><td><code>#3A0F22</code></td><td><code>#FFF0F5</code></td></tr>
+<tr><td>Soleil</td><td><code>#FF6B2C</code></td><td><code>#241F3D</code></td><td><code>#241F3D</code></td><td><code>#2A1A12</code></td><td><code>#FFF4EC</code></td></tr>
+</table>
+
+<h2>4. La typographie</h2>
+<table>
+<tr><th>Rôle</th><th>Police</th><th>Graisse</th><th>Taille / interligne</th></tr>
+<tr><td>Logo, H1</td><td>Bricolage Grotesque</td><td>800</td><td>40 / 48 px, espacement −0,02 em</td></tr>
+<tr><td>H2</td><td>Bricolage Grotesque</td><td>800</td><td>28 / 36 px</td></tr>
+<tr><td>H3</td><td>Inter</td><td>600</td><td>20 / 28 px</td></tr>
+<tr><td>Texte courant</td><td>Inter</td><td>400</td><td>16 / 24 px</td></tr>
+<tr><td>Boutons, labels</td><td>Inter</td><td>500</td><td>15 / 20 px</td></tr>
+<tr><td>Petit texte</td><td>Inter</td><td>400</td><td>13 / 18 px</td></tr>
+</table>
+<p>Les deux polices sont gratuites sur Google Fonts. Bricolage Grotesque est réservée au logo et aux titres.</p>
+
+<h2>5. Les éléments graphiques</h2>
+<table>
+<tr><th>Trait de crayon</th><td>Le motif signature : une ligne violette de l'épaisseur de la boucle, avec des extrémités arrondies. Il sert à souligner un mot clé, entourer un score ou relier des étapes. Un seul trait par visuel.</td></tr>
+<tr><th>Accent citron</th><td>Badges (« Généré par Blocuso », « Nouveau ») et surlignage, toujours avec un texte encre. Une touche par écran.</td></tr>
+<tr><th>Cartes</th><td>Rayon 16 px, fond blanc sur page lavande, bordure fine <code>#E6E1FA</code>, sans ombre. Dans le marketing, inclinaison possible de ±6°.</td></tr>
+<tr><th>Boutons</th><td>Rayon 12 px. Le principal est violet avec un texte blanc, le secondaire lavande avec un texte encre.</td></tr>
+<tr><th>Icônes</th><td>Lucide ou Tabler, en contour uniquement, trait de 2 px, coins arrondis. Pas d'emoji dans l'interface.</td></tr>
+<tr><th>Illustrations</th><td>Formes plates, sans dégradé, uniquement les couleurs de la palette.</td></tr>
+</table>
+
+<h2>6. Le ton</h2>
+<p>On tutoie, on écrit des phrases courtes, on encourage. Un clin d'œil belge par écran au maximum.</p>
+<table>
+<tr><th>Plutôt</th><th>Plutôt pas</th></tr>
+<tr><td>Lance ton examen blanc</td><td>Démarrer la session d'évaluation</td></tr>
+<tr><td>14/20, joli ! Revois surtout la photosynthèse.</td><td>Score : 70 %. Résultats insuffisants.</td></tr>
+<tr><td>Oups, ce fichier est trop lourd. Essaie de le découper.</td><td>Erreur 413 : fichier invalide.</td></tr>
+<tr><td>Dépose ton cours, on s'occupe du reste.</td><td>Veuillez importer un document.</td></tr>
+<tr><td>Bon blocus !</td><td>Bonne chance pour vos examens.</td></tr>
+</table>
+
+<h2>7. Les applications</h2>
+<table>
+<tr><th>Support</th><th>Format</th><th>Spécifications</th></tr>
+<tr><td>Favicon</td><td>SVG + PNG 32 px</td><td>Symbole négatif sur un carré violet aux coins arrondis</td></tr>
+<tr><td>Icône iOS</td><td>PNG 180 × 180</td><td>Carré violet plein. iOS arrondit lui-même les coins.</td></tr>
+<tr><td>Icône Android / PWA</td><td>PNG 192 et 512</td><td>Comme l'icône iOS</td></tr>
+<tr><td>Image de partage</td><td>PNG 1200 × 630</td><td>Fond encre, logo négatif, slogan, types d'exercices</td></tr>
+<tr><td>Avatar réseaux sociaux</td><td>PNG 400 × 400</td><td>Utilise l'icône 512, qui est recadrée automatiquement</td></tr>
+<tr><td>Bannière LinkedIn / X</td><td>1500 × 500</td><td>Fond encre, logo à gauche, trait de crayon vers la droite</td></tr>
+</table>
+
+<h2>8. Les fichiers</h2>
+<p class="noprint">Clique pour télécharger. Les logos avec le nom utilisent la police Bricolage Grotesque : dans Figma ou Inkscape, convertis le texte en tracés avant de les diffuser.</p>
+<div class="grid" id="files"></div>
+<div class="note">Installation : place les fichiers dans <code>public/</code>. Dans le <code>&lt;head&gt;</code> de ton site, ajoute <code>&lt;link rel="icon" href="/favicon.svg" type="image/svg+xml"&gt;</code>, <code>&lt;link rel="icon" href="/favicon-32.png" sizes="32x32"&gt;</code>, <code>&lt;link rel="apple-touch-icon" href="/apple-touch-icon.png"&gt;</code> et <code>&lt;meta property="og:image" content="/og-image.png"&gt;</code>.</div>
+
+<h2>9. Les variables CSS</h2>
+<table><tr><td><code>--ink: #241F3D; --primary: #6C5CE7; --primary-dark: #5A4BD6; --accent: #C6F432; --bg: #F3F0FF; --coral: #FF7A59; --success: #2E9E6B; --border: #E6E1FA; --radius-card: 16px; --radius-btn: 12px; --font-display: 'Bricolage Grotesque', sans-serif; --font-ui: 'Inter', system-ui, sans-serif;</code></td></tr></table>
+</main>
+
+<script>
+const P={l:'#6C5CE7',b:'#6C5CE7',e:'#FF7A59',w:'#FFD9A8',d:'#241F3D'};
+const N={l:'#FFFFFF',b:'#FFFFFF',e:'#FF7A59',w:'#FFD9A8',d:'#241F3D'};
+const ME={l:'#241F3D',b:'#241F3D',e:'#241F3D',w:'#FFFFFF',ws:'#241F3D',d:'#241F3D'};
+const MW={l:'#FFFFFF',b:'#FFFFFF',e:'#FFFFFF',w:'none',ws:'#FFFFFF',d:'#FFFFFF'};
+const OC={l:'#1E6BFF',b:'#1E6BFF',e:'#FF8A3D',w:'#FFD9A8',d:'#0B1F3A'};
+const FO={l:'#1F8A5B',b:'#1F8A5B',e:'#FF7A59',w:'#FFD9A8',d:'#0F2A1E'};
+const FR={l:'#D63B76',b:'#D63B76',e:'#FFB347',w:'#FFD9A8',d:'#3A0F22'};
+const SO={l:'#FF6B2C',b:'#FF6B2C',e:'#241F3D',w:'#FFD9A8',d:'#2A1A12'};
+const mk=c=>`<path d="M14 56 C30 60 54 56 54 40 C54 26 42 24 34 28" fill="none" stroke="${c.l}" stroke-width="9" stroke-linecap="round"/><g transform="rotate(12 14 56)"><rect x="8" y="4" width="12" height="8" rx="3" fill="${c.e}"/><rect x="8" y="11" width="12" height="33" fill="${c.b}"/><polygon points="8,44 20,44 14,56" fill="${c.w}"${c.ws?` stroke="${c.ws}" stroke-width="2" stroke-linejoin="round"`:''}/><polygon points="12.2,52 15.8,52 14,56" fill="${c.d}"/></g>`;
+const X='xmlns="http://www.w3.org/2000/svg"';
+const wm=(t,o)=>`<text x="64" y="54" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="44" letter-spacing="-1" fill="${t}">blocus<tspan fill="${o}">o</tspan></text>`;
+const logo=(c,t,o)=>`<svg ${X} viewBox="0 0 250 72" width="500" height="144"><g transform="translate(-6 3)">${mk(c)}</g>${wm(t,o)}</svg>`;
+const mark=c=>`<svg ${X} viewBox="6 0 57 66" width="228" height="264">${mk(c)}</svg>`;
+const icon=s=>`<svg ${X} viewBox="0 0 180 180" width="${s}" height="${s}"><rect width="180" height="180" fill="#6C5CE7"/><g transform="translate(14.1 17.4) scale(2.2)">${mk(N)}</g></svg>`;
+const fav=`<svg ${X} viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="8" fill="#6C5CE7"/><g transform="translate(1.5 2.1) scale(0.42)">${mk(N)}</g></svg>`;
+const og=`<svg ${X} viewBox="0 0 1200 630" width="1200" height="630"><rect width="1200" height="630" fill="#241F3D"/><g transform="translate(70 90) scale(3.2)">${mk(N)}</g><text x="300" y="270" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="120" letter-spacing="-3" fill="#fff">blocus<tspan fill="#C6F432">o</tspan></text><text x="104" y="450" font-family="Inter, sans-serif" font-weight="600" font-size="48" fill="#F3F0FF">Ton cours devient un examen blanc.</text><text x="104" y="525" font-family="Inter, sans-serif" font-weight="500" font-size="30" fill="#C6F432">QCM · Vrai ou faux · Questions ouvertes · Flashcards</text></svg>`;
+
+const A={
+ logo:{n:'logo',t:'Logo principal',s:logo(P,'#241F3D','#6C5CE7'),bg:'#F3F0FF',f:['svg']},
+ neg:{n:'logo-negatif',t:'Logo négatif',s:logo(N,'#FFFFFF','#C6F432'),bg:'#241F3D',f:['svg']},
+ me:{n:'logo-mono-encre',t:'Mono encre',s:logo(ME,'#241F3D','#241F3D'),bg:'#FFFFFF',f:['svg']},
+ mw:{n:'logo-mono-blanc',t:'Mono blanc',s:logo(MW,'#FFFFFF','#FFFFFF'),bg:'#6C5CE7',f:['svg']},
+ mark:{n:'logo-mark',t:'Symbole',s:mark(P),bg:'#F3F0FF',f:['svg']},
+ markn:{n:'logo-mark-negatif',t:'Symbole négatif',s:mark(N),bg:'#241F3D',f:['svg']},
+ fav:{n:'favicon',t:'Favicon',s:fav,bg:'#F3F0FF',f:['svg'],p:[['favicon-32',32,32]]},
+ ios:{n:'apple-touch-icon',t:'Icône iOS et Android',s:icon(180),bg:'#F3F0FF',f:[],p:[['apple-touch-icon',180,180],['icon-192',192,192],['icon-512',512,512]]},
+ og:{n:'og-image',t:'Image de partage',s:og,bg:'#F3F0FF',f:['svg'],p:[['og-image',1200,630]]},
+ oc:{n:'logo-ocean',t:'Océan',s:logo(OC,'#0B1F3A','#1E6BFF'),bg:'#EEF4FF',f:['svg']},
+ fo:{n:'logo-foret',t:'Forêt',s:logo(FO,'#0F2A1E','#1F8A5B'),bg:'#EEF8F1',f:['svg']},
+ fr:{n:'logo-framboise',t:'Framboise',s:logo(FR,'#3A0F22','#D63B76'),bg:'#FFF0F5',f:['svg']},
+ so:{n:'logo-soleil',t:'Soleil',s:logo(SO,'#2A1A12','#FF6B2C'),bg:'#FFF4EC',f:['svg']}
+};
+
+function save(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function dlSvg(a){save(a.n+'.svg',new Blob([a.s],{type:'image/svg+xml'}));}
+function dlPng(svg,name,w,h){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);c.toBlob(b=>save(name+'.png',b),'image/png');};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+
+function card(a,btns){
+ const el=document.createElement('div');el.className='card';
+ el.innerHTML=`<div class="prev" style="background:${a.bg}">${a.s}</div><div class="meta"><b>${a.t}</b>${btns?`<span>${a.n}</span>`:''}</div>`;
+ if(btns){const m=el.querySelector('.meta');
+  a.f.forEach(()=>{const b=document.createElement('button');b.className='btn';b.textContent='SVG';b.onclick=()=>dlSvg(a);m.appendChild(b);});
+  (a.p||[]).forEach(([n,w,h])=>{const b=document.createElement('button');b.className='btn alt';b.textContent='PNG '+(w===h?w:w+'×'+h);b.onclick=()=>dlPng(a.s,n,w,h);m.appendChild(b);});}
+ return el;
+}
+document.getElementById('hero').innerHTML=logo(N,'#FFFFFF','#C6F432');
+['logo','neg','me','mw','mark','ios'].forEach(k=>document.getElementById('versions').appendChild(card(A[k],false)));
+['oc','fo','fr','so'].forEach(k=>document.getElementById('alts').appendChild(card(A[k],false)));
+Object.values(A).forEach(a=>document.getElementById('files').appendChild(card(a,true)));
+</script>
+</body>
+</html>

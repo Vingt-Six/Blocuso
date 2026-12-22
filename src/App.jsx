@@ -11,6 +11,7 @@ import ResultsPage from './pages/results/ResultsPage'
 import FlashcardsHub from './pages/flashcards/FlashcardsHub'
 import FlashcardsPage from './pages/flashcards/FlashcardsPage'
 import AuthPage from './pages/auth/AuthPage'
+import LandingPage from './pages/landing/LandingPage'
 import AccountPage from './pages/account/AccountPage'
 import AdminPage from './pages/admin/AdminPage'
 import { useAuth } from './auth/context'
@@ -50,7 +51,7 @@ const AUTH_SECTIONS = ['connexion', 'inscription']
 
 function App() {
     const route = useRoute()
-    const { status, isAdmin } = useAuth()
+    const { status, isAdmin, error: sessionError } = useAuth()
     const section = route.segments[0]
 
     // Connecté mais sur une page de connexion (ex. après Google) : direction l'accueil
@@ -63,6 +64,9 @@ function App() {
     }
 
     if (status === 'anonymous') {
+        // Visiteur sur la racine du site : page d'accueil publique.
+        // Une erreur de session (serveur injoignable) s'affiche sur la page de connexion.
+        if (section === undefined && !sessionError) return <LandingPage />
         return (
             <AuthPage
                 key={section}

@@ -74,7 +74,7 @@ describe('Google configuré (identifiants factices)', () => {
         const res = await server.client().get(`/api/auth/google/callback?code=abc&state=${encodeURIComponent(state)}`)
         assert.equal(res.status, 302)
         assert.equal(res.headers.get('location'), `${server.appUrl}/#/connexion?erreur=invalide`)
-        assert.ok(!res.setCookies.some((l) => /^f4l_session=[^;]+/.test(l) && !/Max-Age=0|1970/i.test(l)))
+        assert.ok(!res.setCookies.some((l) => /^blocuso_session=[^;]+/.test(l) && !/Max-Age=0|1970/i.test(l)))
     })
 
     it('callback avec state falsifié → erreur=invalide ; la demande est à usage unique', async () => {

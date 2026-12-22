@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Fast4Learn — transforme ton cours en examen blanc" width="100%">
+  <img src="docs/banner.svg" alt="Blocuso — transforme ton cours en examen blanc" width="100%">
 </p>
 
 <p align="center">
@@ -140,10 +140,10 @@ Le système de comptes a été relu par un agent dédié à la sécurité (réf�
                            └──────────────────────────────┘
 ```
 
-La clé API Claude ne quitte jamais le serveur : le navigateur ne parle qu'à l'API Fast4Learn.
+La clé API Claude ne quitte jamais le serveur : le navigateur ne parle qu'à l'API Blocuso.
 
 ```
-fast4learn/
+blocuso/
 ├── src/                    # Interface React
 │   ├── pages/              # cours, examen, résultat, flashcards, compte, admin…
 │   ├── components/         # sidebar, topbar, import, composants d'interface

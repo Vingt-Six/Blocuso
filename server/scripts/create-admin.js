@@ -103,7 +103,7 @@ async function sendToServer(request) {
 }
 
 async function main() {
-    console.log('Création du compte administrateur Fast4Learn\n')
+    console.log('Création du compte administrateur Blocuso\n')
 
     const email = normalizeEmail(await ask('Email : '))
     const emailError = validateEmail(email)

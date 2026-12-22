@@ -1,4 +1,4 @@
-# Fast4Learn — Agencement du projet
+# Blocuso — Agencement du projet
 
 > Document de cadrage. Objectif : poser la structure du projet avant de coder quoi que ce soit.
 

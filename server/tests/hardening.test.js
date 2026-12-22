@@ -101,7 +101,7 @@ describe('Ralentissement progressif par email et appareil de confiance', () => {
     it('au-delà du seuil : bon mot de passe SANS cookie appareil → 429', async () => {
         const res = await timedLogin('titulaire@exemple.fr', 'motdepasse-titulaire')
         assert.equal(res.status, 429)
-        assert.ok(!res.res.setCookies.some((l) => l.startsWith('f4l_session=') && !/Max-Age=0|1970/i.test(l)))
+        assert.ok(!res.res.setCookies.some((l) => l.startsWith('blocuso_session=') && !/Max-Age=0|1970/i.test(l)))
     })
 
     it('cookie appareil falsifié ou d\'un autre compte → 429', async () => {

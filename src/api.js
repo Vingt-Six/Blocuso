@@ -1,4 +1,4 @@
-export const UNAUTHORIZED_EVENT = 'f4l:unauthorized'
+export const UNAUTHORIZED_EVENT = 'blocuso:unauthorized'
 
 async function request(path, { method = 'GET', body } = {}) {
     const isForm = body instanceof FormData
@@ -92,7 +92,7 @@ export const AUTH_ERRORS = {
     annule: 'La connexion avec Google a été annulée.',
     invalide: 'La connexion avec Google a échoué. Réessaie.',
     compte_existant: 'Un compte existe déjà avec cet email. Connecte-toi avec ton mot de passe, puis associe Google depuis « Mon compte ».',
-    deja_lie: 'Ce compte Google est déjà associé à un autre compte Fast4Learn.',
+    deja_lie: 'Ce compte Google est déjà associé à un autre compte Blocuso.',
     desactive: 'Ce compte est désactivé.',
     reauth: 'La confirmation avec Google a échoué, réessaie.',
     limite: 'Trop de comptes créés récemment depuis ta connexion. Réessaie plus tard.',

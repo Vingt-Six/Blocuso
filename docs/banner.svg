@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-label="Fast4Learn — transforme ton cours en examen blanc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-label="Blocuso — transforme ton cours en examen blanc">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#7A72C9"/>
@@ -19,8 +19,8 @@
   <!-- logo + texte -->
   <g transform="translate(88 118)">
     <rect width="64" height="64" rx="16" fill="#FFFFFF"/>
-    <text x="32" y="46" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="38" font-weight="800" fill="#665FAF">4</text>
-    <text x="84" y="47" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">Fast4Learn</text>
+    <text x="32" y="46" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="38" font-weight="800" fill="#665FAF">B</text>
+    <text x="84" y="47" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">Blocuso</text>
   </g>
   <text x="88" y="250" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="800" fill="#FFFFFF">Transforme ton cours</text>
   <text x="88" y="304" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="800" fill="#FFFFFF">en examen blanc.</text>

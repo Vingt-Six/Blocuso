@@ -110,7 +110,7 @@ watchAdminRequests()
 
 app.listen(PORT, () => {
     writePidFile()
-    console.log(`API Fast4Learn sur http://localhost:${PORT}`)
+    console.log(`API Blocuso sur http://localhost:${PORT}`)
     if (DEV_LAN) {
         const phone = [...ALLOWED_ORIGINS].filter((o) => !/localhost|127\.0\.0\.1/.test(o))
         console.log(`📱 Sur ton téléphone (même Wi-Fi) : ${phone.join('  ou  ') || 'aucune adresse réseau trouvée'}`)

@@ -92,7 +92,7 @@ describe('Inscription, /me et déconnexion', () => {
         const stolen = c.clone()
         const res = await c.post('/api/auth/logout')
         assert.equal(res.status, 204)
-        assert.ok(res.setCookies.some((l) => l.startsWith(`${SESSION_COOKIE}=;`) || /f4l_session=.*(Max-Age=0|1970)/i.test(l)), 'cookie effacé')
+        assert.ok(res.setCookies.some((l) => l.startsWith(`${SESSION_COOKIE}=;`) || /blocuso_session=.*(Max-Age=0|1970)/i.test(l)), 'cookie effacé')
         assert.equal((await c.get('/api/auth/me')).status, 401)
         assert.equal((await stolen.get('/api/auth/me')).status, 401, "l'ancien cookie ne doit plus fonctionner")
         assert.equal((await stolen.get('/api/courses')).status, 401)

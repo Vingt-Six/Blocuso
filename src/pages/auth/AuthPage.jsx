@@ -4,6 +4,7 @@ import { authErrorMessage, GOOGLE_LOGIN_URL } from '../../api'
 import { useAuth } from '../../auth/context'
 import { ErrorBanner, Icon } from '../../components/ui/ui'
 import PasswordField from '../../components/ui/PasswordField'
+import { Logo } from '../../components/ui/Logo'
 
 const features = [
     { icon: 'sparkle', text: "L'IA transforme ton cours en QCM, examens blancs et flashcards" },
@@ -51,9 +52,8 @@ function AuthPage({ mode, errorCode }) {
     return (
         <div className='auth-page'>
             <aside className='auth-brand'>
-                <a href="#/" className='auth-logo'>
-                    <span className='sidebar-logo-mark'>4</span>
-                    <span>Fast4Learn</span>
+                <a href="#/" className='auth-logo' aria-label="Retour à l'accueil de Blocuso">
+                    <Logo variant="negative" size={28} />
                 </a>
                 <div className='auth-brand-body'>
                     <h1>Révise plus vite, retiens mieux.</h1>

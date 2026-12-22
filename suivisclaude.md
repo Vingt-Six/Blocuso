@@ -209,7 +209,7 @@ Il faut **4 pièces** :
 
 ```
  Utilisateur
-     │  tape  https://fast4learn.fr
+     │  tape  https://blocuso.fr
      ▼
  ① Nom de domaine ──(pointe vers)──► ② Hébergeur : ton serveur Node tourne 24h/24
      (ex. OVH, Cloudflare,                │  sert le site + l'API
@@ -219,7 +219,7 @@ Il faut **4 pièces** :
                                           └──► Claude (Anthropic)
 ```
 
-1. **Le nom de domaine** (`fast4learn.fr`) : c'est juste une **adresse**, comme une adresse postale. Tu l'achètes chez un registrar (OVH, Gandi, Cloudflare, Namecheap…), puis tu dis « cette adresse pointe vers mon hébergeur » (réglage appelé **DNS**, l'hébergeur te dit exactement quoi copier).
+1. **Le nom de domaine** (`blocuso.fr`) : c'est juste une **adresse**, comme une adresse postale. Tu l'achètes chez un registrar (OVH, Gandi, Cloudflare, Namecheap…), puis tu dis « cette adresse pointe vers mon hébergeur » (réglage appelé **DNS**, l'hébergeur te dit exactement quoi copier).
 2. **L'hébergeur** : un ordinateur allumé en permanence dans un datacenter, qui fait tourner ton `npm start`. Exemples simples : **Railway**, **Render**, **Fly.io** (à partir de quelques dollars par mois). Tu relies ton dépôt GitHub : à chaque `git push`, le site se met à jour tout seul. Le **HTTPS** (le cadenas) est fourni automatiquement.
 3. **La base de données** : voir partie 2.
 4. **Le stockage des fichiers** : voir partie 2.
@@ -231,9 +231,9 @@ Les secrets (clé Claude, identifiants Google…) ne sont **jamais** dans le cod
 1. Mettre le projet sur GitHub (le `.env` reste chez toi, il est ignoré).
 2. Créer un projet Supabase → récupérer l'adresse de la base + activer le stockage.
 3. Adapter le serveur pour utiliser Postgres + le stockage au lieu de `db.json` + `uploads/` *(c'est le gros du travail de code)*.
-4. Créer le service sur Railway/Render, relié à GitHub, et remplir les variables : `ANTHROPIC_API_KEY`, `APP_URL=https://fast4learn.fr`, `NODE_ENV=production`, `TRUST_PROXY=1`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `DATABASE_URL`…
+4. Créer le service sur Railway/Render, relié à GitHub, et remplir les variables : `ANTHROPIC_API_KEY`, `APP_URL=https://blocuso.fr`, `NODE_ENV=production`, `TRUST_PROXY=1`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `DATABASE_URL`…
 5. Acheter le domaine et le faire pointer vers l'hébergeur.
-6. Dans Google Cloud : ajouter `https://fast4learn.fr/api/auth/google/callback` comme URI de redirection, et **publier l'application** (voir partie 4).
+6. Dans Google Cloud : ajouter `https://blocuso.fr/api/auth/google/callback` comme URI de redirection, et **publier l'application** (voir partie 4).
 
 ---
 
@@ -244,7 +244,7 @@ Ton site sait **déjà** gérer la connexion Google (c'est codé et sécurisé).
 1. Sur Google Cloud, tu crées un « ID client OAuth ». Google te donne deux valeurs : `GOOGLE_CLIENT_ID` (public) et `GOOGLE_CLIENT_SECRET` (secret) → à mettre dans `.env` (en local) ou chez l'hébergeur (en ligne).
 2. Tu déclares les adresses de retour autorisées :
    - en local : `http://localhost:5173/api/auth/google/callback`
-   - en ligne : `https://fast4learn.fr/api/auth/google/callback`
+   - en ligne : `https://blocuso.fr/api/auth/google/callback`
 3. **Point important** : au début, ton application Google est en mode **« Test »** → seules les adresses que tu ajoutes à la main comme « utilisateurs de test » peuvent se connecter. Pour que **n'importe qui** puisse se connecter, il faut passer l'écran de consentement en **« En production »**. Comme ton site ne demande que le nom et l'email (les infos de base), Google ne demande en général pas de vérification lourde ; il faut juste remplir le nom de l'app, un email de contact et, idéalement, une page « Politique de confidentialité ».
 
 Comment ça se passe pour l'utilisateur :
@@ -309,3 +309,14 @@ Donc avec Haiku, 1 000 générations ≈ 6 $ ; avec Sonnet ≈ 110 $. Quand on r
 - **Variables d'environnement** : les réglages secrets (clés, mots de passe) donnés au serveur, jamais dans le code.
 - **OAuth / « Se connecter avec Google »** : Google confirme l'identité de l'utilisateur sans donner son mot de passe à ton site.
 - **Token (IA)** : unité de texte facturée par l'IA (≈ ¾ de mot).
+## Demande — 22 décembre 2026
+
+> peux tu créer une page d'accueil stp ? parce que si quelqu'un vient sur mon site, il tombe directement sur la page de connexion, un truc propre, attractif, qui donne envie de découvrire, faut que l'expérience utilisateur sois vraiment cool
+
+## Ce qui a été fait
+
+- **Nouvelle page d'accueil publique** (`src/pages/landing/`) : un visiteur non connecté qui arrive sur le site voit cette page au lieu du formulaire de connexion. La connexion reste à `#/connexion` et l'inscription à `#/inscription`.
+- **Ce qu'on y trouve** : une barre en haut (Se connecter / Commencer), un grand titre « Ton cours devient un examen blanc en 2 minutes » avec le trait citron de la charte, une **vraie question cliquable** (le visiteur peut tester), « Comment ça marche » en 3 étapes, des onglets pour essayer chaque type de question, des **flashcards qu'on peut retourner**, les avantages, et un dernier appel à s'inscrire (« Bon blocus ! »).
+- **Animations douces** : les blocs apparaissent quand on défile. Elles sont coupées si l'ordinateur de la personne demande moins d'animations (réglage d'accessibilité).
+- **Logo de la charte** : nouveau composant `src/components/ui/Logo.jsx` (le crayon qui trace le « b »), utilisé sur la page d'accueil et sur la page de connexion. Cliquer dessus sur la page de connexion ramène à l'accueil.
+- Si le serveur ne répond pas, on reste sur la page de connexion, pour que le message d'erreur et le bouton « Réessayer » restent visibles.

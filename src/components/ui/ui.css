@@ -399,3 +399,23 @@
     object-fit: cover;
     display: block;
 }
+
+/* ---------- Logo (charte graphique) ---------- */
+
+.logo {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 6px;
+    line-height: 1;
+}
+
+.logo-word {
+    font-family: var(--font-display);
+    font-size: 26px;
+    letter-spacing: -0.02em;
+    color: #241F3D;
+}
+
+.logo-o { color: var(--color-primary); }
+.logo-negative .logo-word { color: white; }
+.logo-negative .logo-o { color: #C6F432; }

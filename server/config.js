@@ -79,6 +79,6 @@ export const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
 
 // Cookies : en production, préfixe __Host- (impose Secure, Path=/ et aucun Domain)
 export const COOKIE_PREFIX = IS_PROD ? '__Host-' : ''
-export const SESSION_COOKIE = `${COOKIE_PREFIX}f4l_session`
-export const OAUTH_COOKIE = `${COOKIE_PREFIX}f4l_oauth`
-export const DEVICE_COOKIE = `${COOKIE_PREFIX}f4l_device`
+export const SESSION_COOKIE = `${COOKIE_PREFIX}blocuso_session`
+export const OAUTH_COOKIE = `${COOKIE_PREFIX}blocuso_oauth`
+export const DEVICE_COOKIE = `${COOKIE_PREFIX}blocuso_device`

@@ -51,7 +51,7 @@ function baseEnv() {
 
 export class TestServer {
     constructor(env = {}) {
-        this.dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'f4l-test-'))
+        this.dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'blocuso-test-'))
         this.extraEnv = env
         this.proc = null
         this.port = null
@@ -261,9 +261,9 @@ export class Client {
     }
 }
 
-export const SESSION_COOKIE = 'f4l_session'
-export const OAUTH_COOKIE = 'f4l_oauth'
-export const DEVICE_COOKIE = 'f4l_device'
+export const SESSION_COOKIE = 'blocuso_session'
+export const OAUTH_COOKIE = 'blocuso_oauth'
+export const DEVICE_COOKIE = 'blocuso_device'
 
 export const MINI_PDF = Buffer.from(
     '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
