@@ -69,6 +69,8 @@ export function findUserById(id) {
 // Renvoie l'utilisateur à jour
 export function updateUser(id, changes) {
     db.update('users', id, changes)
+    // Un nouveau mot de passe annule les liens « mot de passe oublié » encore en attente
+    if (changes.passwordHash) db.run('DELETE FROM password_resets WHERE userId = ?', id)
     return findUserById(id)
 }
 

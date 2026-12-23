@@ -179,10 +179,12 @@
 .auth-form .auth-code { height: 60px; font-size: 34px; font-weight: 700; letter-spacing: 0.32em; font-variant-numeric: tabular-nums; }
 .auth-intro strong { color: var(--ink); overflow-wrap: anywhere; }
 .auth-sent { font-size: 14px; font-weight: 600; color: var(--color-success); }
+.auth-forgot { align-self: flex-start; margin-top: -8px; }
 .auth-more { display: flex; flex-wrap: wrap; gap: 10px 24px; }
-.auth-more button { padding: 4px 0; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.auth-more button:hover { color: var(--color-primary); }
-.auth-more button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; border-radius: 4px; }
+.auth-intro + .auth-intro { margin-top: 12px; }
+.auth-more :is(button, a), .auth-forgot { color: var(--ink); padding: 4px 0; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.auth-more :is(button, a):hover, .auth-forgot:hover { color: var(--color-primary); }
+.auth-more :is(button, a):focus-visible, .auth-forgot:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; border-radius: 4px; }
 
 .auth-pencil {
     position: absolute;

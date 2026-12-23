@@ -13,8 +13,13 @@ export function checkOrigin(req, res, next) {
     next()
 }
 
+export function sendUnauthorized(req, res, error = 'Tu dois être connecté.') {
+    if (!req.sessionReplaced) return res.status(401).json({ error })
+    res.status(401).json({ error: 'Ton compte a été ouvert sur un autre appareil.', code: 'autre_appareil' })
+}
+
 export function requireAuth(req, res, next) {
-    if (!req.user) return res.status(401).json({ error: 'Tu dois être connecté.' })
+    if (!req.user) return sendUnauthorized(req, res)
     next()
 }
 
@@ -25,7 +30,7 @@ export function requireVerifiedEmail(req, res, next) {
 }
 
 export function requireAdmin(req, res, next) {
-    if (!req.user) return res.status(401).json({ error: 'Tu dois être connecté.' })
+    if (!req.user) return sendUnauthorized(req, res)
     if (req.user.role !== 'admin') return res.status(403).json({ error: 'Accès réservé aux administrateurs.' })
     next()
 }

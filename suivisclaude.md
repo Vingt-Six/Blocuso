@@ -447,3 +447,27 @@ Donc avec Haiku, 1 000 générations ≈ 6 $ ; avec Sonnet ≈ 110 $. Quand on r
 - **En ligne** : le serveur n'est joignable que par le proxy HTTPS, et les protections de production s'activent dès que `APP_URL` est en https.
 - **PDF piégés** : ouverts à part, avec 15 secondes maximum, et le nombre de pages est recompté.
 - **À faire avant la mise en ligne** : remplir `SMTP_HOST`, `SMTP_USER` et `SMTP_PASS` dans le `.env`, sinon l'inscription par email est fermée.
+
+## Demande — 22 décembre 2026 (mot de passe oublié)
+
+> oui fais le mot de passe oublié
+
+## Ce qui a été fait
+
+- **Lien « Mot de passe oublié ? »** sur la page de connexion, qui envoie un lien par email (30 minutes, une seule utilisation).
+- **Après le changement** : tous les appareils sont déconnectés et un email prévient le titulaire.
+- **Sécurité** : la réponse ne dit jamais si un compte existe, et chaque compte reçoit 3 emails par heure au plus.
+- **Comptes Google sans mot de passe** : l'email rappelle de passer par « Continuer avec Google ».
+- **Pages de connexion** : l'email déjà tapé est gardé quand on change de page.
+- **En ligne** : utilise les mêmes réglages `SMTP_…` que les codes de vérification.
+
+## Demande — 23 décembre 2026 (2 appareils par compte)
+
+> c'est possible de mettre une sécurité sur les comptes, en mode max 2 appareils en même temps par comtpe pour éviter le partage
+
+## Ce qui a été fait
+
+- **2 appareils connectés en même temps par compte**, admins compris. Au troisième, le moins récemment utilisé est déconnecté.
+- **L'appareil déconnecté** voit un message qui explique pourquoi et conseille de changer de mot de passe si ce n'est pas lui.
+- **Pendant un examen**, l'appareil reste compté comme utilisé.
+- **Réglage** : `MAX_DEVICES` dans le `.env` (0 = sans limite).

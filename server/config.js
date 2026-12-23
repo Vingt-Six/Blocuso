@@ -56,6 +56,9 @@ export const DIST_DIR = path.join(here, '..', 'dist')
 
 export const TRUST_PROXY = trustProxy(process.env.TRUST_PROXY)
 
+// Appareils connectés en même temps sur un compte (0 = sans limite)
+export const MAX_DEVICES = limitEnv('MAX_DEVICES', 2)
+
 export const LIMITS = {
     login: intEnv('LOGIN_RATE_LIMIT', 10),
     loginIp: intEnv('LOGIN_IP_RATE_LIMIT', 30),
@@ -67,6 +70,7 @@ export const LIMITS = {
     aiGlobalDaily: intEnv('AI_GLOBAL_DAILY_LIMIT', 300),
     uploadsPerHour: intEnv('UPLOAD_RATE_LIMIT_PER_HOUR', 30),
     uploadMaxInflightBytes: intEnv('UPLOAD_MAX_INFLIGHT_MB', 200) * 1024 * 1024,
+    passwordReset: intEnv('PASSWORD_RESET_RATE_LIMIT', 20),
     googleStart: intEnv('GOOGLE_START_RATE_LIMIT', 20),
     api: intEnv('API_RATE_LIMIT', 600),
     scryptConcurrency: intEnv('SCRYPT_MAX_CONCURRENT', 2),

@@ -4,10 +4,12 @@ import { APP_URL, GOOGLE, ADMIN_EMAIL } from '../config.js'
 import { HttpError, route } from '../http.js'
 import { hashPassword, verifyPassword, verifyDummy, validatePassword, PASSWORD_HARD_MAX } from '../auth/password.js'
 import { canSendEmails, sendVerificationCode } from '../emails.js'
+import { requestPasswordReset, resetPassword } from '../password-reset.js'
 import { isDisposable } from '../email-address.js'
 import { startSession, destroySession, clearSessionCookie } from '../auth/sessions.js'
+import { sendUnauthorized } from '../auth/middleware.js'
 import { startGoogleFlow, takePendingFlow, finishGoogleFlow } from '../auth/google.js'
-import { loginLimiter, loginIpLimiter, registerLimiter, googleStartLimiter, checkLimiter } from '../limits.js'
+import { loginLimiter, loginIpLimiter, registerLimiter, passwordResetLimiter, googleStartLimiter, checkLimiter } from '../limits.js'
 import {
     loginKey, throttleState, recordFailure, setTrustedDevice, trustedDeviceUserId, THROTTLE_MESSAGE,
 } from '../auth/throttle.js'
@@ -33,7 +35,7 @@ router.get('/config', (req, res) => {
 })
 
 router.get('/me', (req, res) => {
-    if (!req.user) return res.status(401).json({ error: 'Non connecté.' })
+    if (!req.user) return sendUnauthorized(req, res, 'Non connecté.')
     res.json({ user: publicUser(req.user) })
 })
 
@@ -110,6 +112,27 @@ router.post('/logout', (req, res) => {
     clearSessionCookie(res)
     res.status(204).end()
 })
+
+// ---------- Mot de passe oublié ----------
+
+router.post('/password/forgot', rejectOversized, passwordResetLimiter, (req, res) => {
+    const email = normalizeEmail(req.body?.email)
+    const invalid = validateEmail(email)
+    if (invalid) throw new HttpError(400, invalid)
+    if (!canSendEmails) throw new HttpError(503, "L'envoi d'emails est indisponible pour le moment.")
+    // Réponse identique et immédiate, que le compte existe ou non
+    res.status(204).end()
+    requestPasswordReset(email).catch((err) => console.error('Mot de passe oublié :', err))
+})
+
+router.post('/password/reset', rejectOversized, route(async (req, res) => {
+    const user = await resetPassword(req.body?.token, req.body?.password)
+    if (req.session) destroySession(req.session.id)
+    clearSessionCookie(res)
+    // Ce navigateur a prouvé l'accès à la boîte mail : les essais ratés d'avant ne le freinent plus
+    setTrustedDevice(res, user)
+    res.status(204).end()
+}))
 
 // ---------- Google ----------
 

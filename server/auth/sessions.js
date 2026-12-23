@@ -1,12 +1,13 @@
 import crypto from 'node:crypto'
 import { db, newId } from '../db.js'
-import { IS_PROD, SESSION_COOKIE } from '../config.js'
+import { IS_PROD, MAX_DEVICES, SESSION_COOKIE } from '../config.js'
 import { parseCookies } from '../http.js'
 import { findUserById } from '../users.js'
 
 const HOUR = 60 * 60 * 1000
 const IDLE_TIMEOUT = 7 * 24 * HOUR
 const ABSOLUTE_TIMEOUT = 30 * 24 * HOUR
+const SEEN_PRECISION = 5 * 60 * 1000
 
 function hashToken(token) {
     return crypto.createHash('sha256').update(token).digest('hex')
@@ -31,10 +32,11 @@ function isExpired(session, now = Date.now()) {
 export function startSession(req, res, user) {
     const token = crypto.randomBytes(32).toString('base64url')
     const now = new Date()
+    const id = newId()
     db.transaction(() => {
         if (req.session) destroySession(req.session.id)
         db.insert('sessions', {
-            id: newId(),
+            id,
             userId: user.id,
             tokenHash: hashToken(token),
             createdAt: now.toISOString(),
@@ -42,9 +44,23 @@ export function startSession(req, res, user) {
             expiresAt: new Date(now.getTime() + ABSOLUTE_TIMEOUT).toISOString(),
             userAgent: String(req.get('user-agent') || '').slice(0, 200),
         })
+        closeExtraDevices(user.id, id, now)
         db.update('users', user.id, { lastLoginAt: now.toISOString() })
     })
     res.cookie(SESSION_COOKIE, token, cookieOptions(ABSOLUTE_TIMEOUT))
+}
+
+// Au-delà de MAX_DEVICES, on ferme les appareils utilisés le moins récemment : contre le partage
+// de compte, sans bloquer celui qui change de téléphone. La session fermée est gardée
+// (jusqu'à la purge) pour pouvoir expliquer à cet appareil pourquoi il est déconnecté.
+function closeExtraDevices(userId, currentId, now) {
+    if (MAX_DEVICES === null) return
+    db.run(`
+        UPDATE sessions SET replacedAt = ?
+        WHERE userId = ? AND replacedAt IS NULL AND id NOT IN (
+            SELECT id FROM sessions WHERE userId = ? AND replacedAt IS NULL
+            ORDER BY id = ? DESC, lastSeenAt DESC, createdAt DESC LIMIT ?
+        )`, now.toISOString(), userId, userId, currentId, MAX_DEVICES)
 }
 
 export function destroySession(sessionId) {
@@ -80,15 +96,21 @@ export function loadSession(req, res, next) {
     const session = db.get('SELECT * FROM sessions WHERE tokenHash = ?', tokenHash)
     const user = session && findUserById(session.userId)
 
+    if (session?.replacedAt) {
+        req.sessionReplaced = true
+        clearSessionCookie(res)
+        return next()
+    }
+
     if (!session || !user || user.disabled || isExpired(session)) {
         if (session) destroySession(session.id)
         clearSessionCookie(res)
         return next()
     }
 
-    // Expiration glissante : on ne réécrit la base qu'au plus une fois par heure
+    // Expiration glissante, et repère de l'appareil le moins utilisé : une écriture toutes les 5 minutes au plus
     const now = Date.now()
-    if (now - Date.parse(session.lastSeenAt) > HOUR) {
+    if (now - Date.parse(session.lastSeenAt) > SEEN_PRECISION) {
         session.lastSeenAt = new Date(now).toISOString()
         db.update('sessions', session.id, { lastSeenAt: session.lastSeenAt })
     }

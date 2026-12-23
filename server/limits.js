@@ -74,6 +74,13 @@ export const googleStartLimiter = limiter({
     message: 'Trop de tentatives de connexion avec Google. Réessaie dans quelques minutes.',
 })
 
+// Par IP ; le nombre d'emails par compte est limité à part (password-reset.js)
+export const passwordResetLimiter = limiter({
+    windowMs: 60 * MINUTE,
+    limit: LIMITS.passwordReset,
+    message: 'Trop de demandes. Réessaie dans une heure.',
+})
+
 // Vérifications de mot de passe depuis « Mon compte » (changement, suppression, Google)
 export const passwordCheckLimiter = limiter({
     windowMs: 15 * MINUTE,

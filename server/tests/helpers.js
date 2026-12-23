@@ -100,6 +100,7 @@ export class TestServer {
             AI_NEW_ACCOUNT_RATE_LIMIT_PER_HOUR: '1000',
             // Limites des comptes de base : testées à part (quotas.test.js)
             FREE_UPLOAD_MB: '0',
+            MAX_DEVICES: '0', // testé dans devices.test.js
             FREE_MAX_PAGES: '0',
             FREE_TESTS_PER_DAY: '0',
             FREE_FLASHCARDS_PER_DAY: '0',

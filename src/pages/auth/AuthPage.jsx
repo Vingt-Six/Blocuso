@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import './AuthPage.css'
+import AuthBook from './AuthBook'
 import { authErrorMessage, GOOGLE_LOGIN_URL } from '../../api'
 import { useAuth } from '../../auth/context'
 import { ErrorBanner } from '../../components/ui/ui'
 import PasswordField from '../../components/ui/PasswordField'
-import { Logo } from '../../components/ui/Logo'
-import { Gomme, TailleCrayon, Tasse } from '../../components/ui/Fournitures'
 
 // Le crayon du logo se pose au bout de ce qu'on écrit et suit le texte.
 let ruler
@@ -65,12 +63,11 @@ function GoogleLogo() {
     )
 }
 
-function AuthPage({ mode, errorCode }) {
+function AuthPage({ mode, errorCode, info, email, setEmail }) {
     const { login, register, googleEnabled, error: sessionError, retry } = useAuth()
     const isRegister = mode === 'register'
 
     const [name, setName] = useState('')
-    const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState(null)
@@ -88,6 +85,7 @@ function AuthPage({ mode, errorCode }) {
         try {
             if (isRegister) await register(name.trim(), email.trim(), password)
             else await login(email.trim(), password)
+            setEmail('')
             // La connexion réussie démonte cette page : pas de setState après coup
         } catch (err) {
             setError(err)
@@ -96,108 +94,92 @@ function AuthPage({ mode, errorCode }) {
     }
 
     return (
-        <div className={`auth-page ${isRegister ? 'is-new' : ''}`}>
-            <div className='auth-book'>
-                <aside className='auth-cover'>
-                    <a href="#/" className='auth-logo' aria-label="Retour à l'accueil de Blocuso">
-                        <Logo variant="negative" size={28} />
+        <AuthBook owner={owner} isNew={isRegister}>
+            <nav className='auth-tabs' aria-label="Connexion ou inscription">
+                <a href="#/connexion" aria-current={isRegister ? undefined : 'page'}>Se connecter</a>
+                <a href="#/inscription" aria-current={isRegister ? 'page' : undefined}>S'inscrire</a>
+            </nav>
+
+            <h1>{isRegister ? 'Ton nouveau cahier' : 'Content de te revoir'}</h1>
+            <p className='auth-intro'>
+                {isRegister
+                    ? 'Crée ton compte, puis importe ton premier cours.'
+                    : 'Tes cours et tes flashcards sont restés à la bonne page.'}
+            </p>
+
+            {sessionError && (
+                <div className='auth-alert'>
+                    <ErrorBanner error={sessionError} />
+                    <button className='btn btn-ghost btn-sm' onClick={retry}>Réessayer</button>
+                </div>
+            )}
+            {urlError && <ErrorBanner error={urlError} />}
+            {info === 'mot-de-passe' && <p className='auth-sent' role="status">Ton mot de passe est changé. Connecte-toi avec le nouveau.</p>}
+
+            {googleEnabled && (
+                <>
+                    <a className='btn btn-ghost auth-google' href={GOOGLE_LOGIN_URL}>
+                        <GoogleLogo />
+                        Continuer avec Google
                     </a>
-                    <div className='auth-label' aria-hidden="true">
-                        <span>Ce cahier appartient à</span>
-                        <strong>{owner}</strong>
-                    </div>
-                    <div className='auth-desk' aria-hidden="true">
-                        <Tasse />
-                        <TailleCrayon />
-                        <Gomme />
-                    </div>
-                </aside>
+                    <div className='auth-divider'><span>ou avec ton email</span></div>
+                </>
+            )}
 
-                <main className='auth-sheet'>
-                    <nav className='auth-tabs' aria-label="Connexion ou inscription">
-                        <a href="#/connexion" aria-current={isRegister ? undefined : 'page'}>Se connecter</a>
-                        <a href="#/inscription" aria-current={isRegister ? 'page' : undefined}>S'inscrire</a>
-                    </nav>
-
-                    <h1>{isRegister ? 'Ton nouveau cahier' : 'Content de te revoir'}</h1>
-                    <p className='auth-intro'>
-                        {isRegister
-                            ? 'Crée ton compte, puis importe ton premier cours.'
-                            : 'Tes cours et tes flashcards sont restés à la bonne page.'}
-                    </p>
-
-                    {sessionError && (
-                        <div className='auth-alert'>
-                            <ErrorBanner error={sessionError} />
-                            <button className='btn btn-ghost btn-sm' onClick={retry}>Réessayer</button>
-                        </div>
-                    )}
-                    {urlError && <ErrorBanner error={urlError} />}
-
-                    {googleEnabled && (
-                        <>
-                            <a className='btn btn-ghost auth-google' href={GOOGLE_LOGIN_URL}>
-                                <GoogleLogo />
-                                Continuer avec Google
-                            </a>
-                            <div className='auth-divider'><span>ou avec ton email</span></div>
-                        </>
-                    )}
-
-                    <form className='auth-form' onSubmit={handleSubmit} {...handlers}>
-                        {isRegister && (
-                            <div className='field'>
-                                <label className='field-label' htmlFor="auth-name">Prénom ou pseudo</label>
-                                <input
-                                    id="auth-name"
-                                    className='input'
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    autoComplete="name"
-                                    maxLength={60}
-                                    required
-                                    autoFocus
-                                />
-                            </div>
-                        )}
-                        <div className='field'>
-                            <label className='field-label' htmlFor="auth-email">Email</label>
-                            <input
-                                id="auth-email"
-                                className='input'
-                                type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                autoComplete={isRegister ? 'email' : 'username'}
-                                maxLength={254}
-                                required
-                                autoFocus={!isRegister}
-                            />
-                        </div>
-                        <PasswordField
-                            id="auth-password"
-                            label="Mot de passe"
-                            value={password}
-                            onChange={setPassword}
-                            autoComplete={isRegister ? 'new-password' : 'current-password'}
-                            minLength={isRegister ? 10 : undefined}
-                            hint={isRegister ? 'Au moins 10 caractères. Une phrase facile à retenir, c\'est parfait.' : undefined}
+            <form className='auth-form' onSubmit={handleSubmit} {...handlers}>
+                {isRegister && (
+                    <div className='field'>
+                        <label className='field-label' htmlFor="auth-name">Prénom ou pseudo</label>
+                        <input
+                            id="auth-name"
+                            className='input'
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            autoComplete="name"
+                            maxLength={60}
+                            required
+                            autoFocus
                         />
+                    </div>
+                )}
+                <div className='field'>
+                    <label className='field-label' htmlFor="auth-email">Email</label>
+                    <input
+                        id="auth-email"
+                        className='input'
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        autoComplete={isRegister ? 'email' : 'username'}
+                        maxLength={254}
+                        required
+                        autoFocus={!isRegister}
+                    />
+                </div>
+                <PasswordField
+                    id="auth-password"
+                    label="Mot de passe"
+                    value={password}
+                    onChange={setPassword}
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
+                    minLength={isRegister ? 10 : undefined}
+                    hint={isRegister ? 'Au moins 10 caractères. Une phrase facile à retenir, c\'est parfait.' : undefined}
+                />
 
-                        <div aria-live="polite">
-                            <ErrorBanner error={error} />
-                        </div>
+                {!isRegister && <a className='auth-forgot' href="#/mot-de-passe-oublie">Mot de passe oublié ?</a>}
 
-                        <button className='btn auth-submit' disabled={submitting}>
-                            {submitting
-                                ? (isRegister ? 'Création du compte…' : 'Connexion…')
-                                : (isRegister ? 'Créer mon compte' : 'Se connecter')}
-                        </button>
-                        <Pencil {...pencil} />
-                    </form>
-                </main>
-            </div>
-        </div>
+                <div aria-live="polite">
+                    <ErrorBanner error={error} />
+                </div>
+
+                <button className='btn auth-submit' disabled={submitting}>
+                    {submitting
+                        ? (isRegister ? 'Création du compte…' : 'Connexion…')
+                        : (isRegister ? 'Créer mon compte' : 'Se connecter')}
+                </button>
+                <Pencil {...pencil} />
+            </form>
+        </AuthBook>
     )
 }
 

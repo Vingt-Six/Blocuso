@@ -25,6 +25,21 @@ const transport = MAIL.enabled && nodemailer.createTransport({
     socketTimeout: 15_000,
 })
 
+// `preview` : ce qui s'affiche dans le terminal en développement, à la place de l'email
+export async function sendEmail(user, { subject, text, preview }) {
+    if (!transport) {
+        if (!IS_PROD) console.log(`✉️  Email pour ${user.email} : ${preview}`)
+        return
+    }
+    try {
+        // Le nom choisi à l'inscription n'est pas repris : il servirait à envoyer du spam en notre nom
+        await transport.sendMail({ from: MAIL.from, to: { name: '', address: user.email }, subject, text })
+    } catch (err) {
+        console.error('Envoi de l\'email impossible :', err.message)
+        throw new HttpError(502, 'L\'email n\'a pas pu être envoyé. Réessaie dans un instant.')
+    }
+}
+
 // Le code n'est jamais enregistré en clair
 const hashCode = (userId, code) => sign(`email:${userId}:${code}`)
 
@@ -45,23 +60,16 @@ export async function sendVerificationCode(user) {
             expiresAt: new Date(now + CODE_TTL).toISOString(),
         })
     })
-    if (!transport) {
-        console.log(`✉️  Code de vérification pour ${user.email} : ${code}`)
-        return
-    }
     try {
-        // Le nom choisi à l'inscription n'est pas repris : il servirait à envoyer du spam en notre nom
-        await transport.sendMail({
-            from: MAIL.from,
-            to: { name: '', address: user.email },
+        await sendEmail(user, {
             subject: `${code} est ton code Blocuso`,
             text: `Ton code Blocuso : ${code}\n\nIl est valable 15 minutes. Ne le donne à personne.\nSi tu n'as pas créé de compte sur Blocuso, ignore cet email.`,
+            preview: code,
         })
     } catch (err) {
         // Rien n'est parti : on peut réessayer tout de suite
         db.run('DELETE FROM email_codes WHERE userId = ?', user.id)
-        console.error('Envoi du code impossible :', err.message)
-        throw new HttpError(502, 'L\'email n\'a pas pu être envoyé. Réessaie dans un instant.')
+        throw err
     }
 }
 

@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, UNAUTHORIZED_EVENT } from '../api'
+import { navigate } from '../router'
 import { AuthContext } from './context'
+
+// Appareil déconnecté parce que le compte est ouvert ailleurs : on lui explique pourquoi
+function explainSignOut(code) {
+    if (code === 'autre_appareil') navigate(`/connexion?erreur=${code}`)
+}
 
 // Garde l'utilisateur connecté en mémoire. La session elle-même est un cookie
 // HttpOnly géré par le serveur : le client n'a jamais accès au jeton.
@@ -11,12 +17,15 @@ function AuthProvider({ children }) {
     const loadSession = useCallback(() => {
         return api.me()
             .then(({ user }) => setState({ status: 'authenticated', user, error: null }))
-            .catch((error) => setState({
-                status: 'anonymous',
-                user: null,
-                // 401 = simplement pas connecté ; autre chose = serveur injoignable
-                error: error.status === 401 ? null : error,
-            }))
+            .catch((error) => {
+                explainSignOut(error.code)
+                setState({
+                    status: 'anonymous',
+                    user: null,
+                    // 401 = simplement pas connecté ; autre chose = serveur injoignable
+                    error: error.status === 401 ? null : error,
+                })
+            })
     }, [])
 
     useEffect(() => {
@@ -26,7 +35,8 @@ function AuthProvider({ children }) {
 
     // Un appel API a reçu 401 : la session a expiré ou a été révoquée
     useEffect(() => {
-        function onUnauthorized() {
+        function onUnauthorized(e) {
+            explainSignOut(e.detail)
             setState({ status: 'anonymous', user: null, error: null })
         }
         window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized)

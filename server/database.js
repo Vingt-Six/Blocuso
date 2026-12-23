@@ -128,12 +128,28 @@ CREATE TABLE email_codes (
 ) STRICT;
 `
 
+// Liens « mot de passe oublié » en attente (empreintes seulement)
+const SCHEMA_V5 = `
+CREATE TABLE password_resets (
+    tokenHash TEXT PRIMARY KEY NOT NULL,
+    userId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    createdAt TEXT NOT NULL,
+    expiresAt TEXT NOT NULL
+) STRICT;
+CREATE INDEX password_resets_user ON password_resets(userId);
+`
+
+// Session fermée parce que le compte s'est connecté sur trop d'appareils
+const SCHEMA_V6 = `
+ALTER TABLE sessions ADD COLUMN replacedAt TEXT;
+`
+
 // Une base existante reçoit seulement les étapes qui lui manquent.
 // Ne jamais modifier une étape déjà en ligne : en ajouter une à la fin.
-const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4]
+const MIGRATIONS = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6]
 
 // Dans cet ordre, une ligne est toujours créée après celles dont elle dépend
-export const TABLES = ['users', 'sessions', 'courses', 'exams', 'attempts', 'flashcards', 'generations', 'email_codes']
+export const TABLES = ['users', 'sessions', 'courses', 'exams', 'attempts', 'flashcards', 'generations', 'email_codes', 'password_resets']
 
 // ---------- Conversion ligne SQL ↔ objet ----------
 

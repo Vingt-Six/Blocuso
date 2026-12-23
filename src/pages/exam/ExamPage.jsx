@@ -61,6 +61,13 @@ function ExamPlayer({ exam }) {
         }
     }, [exam.id, answers, elapsed])
 
+    // Un long examen sans clic vers le serveur ferait passer cet appareil pour inutilisé,
+    // donc le premier déconnecté si le compte s'ouvre ailleurs.
+    useEffect(() => {
+        const timer = setInterval(() => api.me().catch(() => {}), 4 * 60 * 1000)
+        return () => clearInterval(timer)
+    }, [])
+
     const submitRef = useRef(submit)
     useEffect(() => {
         submitRef.current = submit

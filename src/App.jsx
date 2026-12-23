@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import Sidebar from './components/sidebar/Sidebar'
 import Topbar from './components/topbar/Topbar'
@@ -11,6 +11,8 @@ import ResultsPage from './pages/results/ResultsPage'
 import FlashcardsHub from './pages/flashcards/FlashcardsHub'
 import FlashcardsPage from './pages/flashcards/FlashcardsPage'
 import AuthPage from './pages/auth/AuthPage'
+import ForgotPage from './pages/auth/ForgotPage'
+import ResetPage from './pages/auth/ResetPage'
 import VerifyPage from './pages/auth/VerifyPage'
 import LandingPage from './pages/landing/LandingPage'
 import AccountPage from './pages/account/AccountPage'
@@ -48,12 +50,14 @@ function getPage({ segments, query }, isAdmin) {
     }
 }
 
-const AUTH_SECTIONS = ['connexion', 'inscription']
+const AUTH_SECTIONS = ['connexion', 'inscription', 'mot-de-passe-oublie']
 
 function App() {
     const route = useRoute()
     const { status, user, isAdmin, error: sessionError } = useAuth()
     const section = route.segments[0]
+    // Gardé d'une page de connexion à l'autre : pas besoin de retaper son email
+    const [email, setEmail] = useState('')
 
     // Connecté mais sur une page de connexion (ex. après Google) : direction l'accueil
     useEffect(() => {
@@ -64,15 +68,25 @@ function App() {
         return <div className='app-loading'><div className='spinner' /></div>
     }
 
+    // Lien reçu par email : s'ouvre même si ce navigateur est déjà connecté
+    if (section === 'nouveau-mot-de-passe') {
+        const token = route.query.get('jeton')
+        return <ResetPage key={token} token={token} />
+    }
+
     if (status === 'anonymous') {
         // Visiteur sur la racine du site : page d'accueil publique.
         // Une erreur de session (serveur injoignable) s'affiche sur la page de connexion.
         if (section === undefined && !sessionError) return <LandingPage />
+        if (section === 'mot-de-passe-oublie') return <ForgotPage email={email} setEmail={setEmail} />
         return (
             <AuthPage
                 key={section}
                 mode={section === 'inscription' ? 'register' : 'login'}
                 errorCode={section === 'connexion' ? route.query.get('erreur') : null}
+                info={section === 'connexion' ? route.query.get('info') : null}
+                email={email}
+                setEmail={setEmail}
             />
         )
     }

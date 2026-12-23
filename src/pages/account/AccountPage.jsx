@@ -333,7 +333,7 @@ function SessionsSection() {
         <section className='panel account-section'>
             <div>
                 <h2 className='panel-title'>Appareils connectés</h2>
-                <p className='panel-sub'>Tu as oublié de te déconnecter ailleurs ? Déconnecte tous tes autres appareils. Celui-ci reste connecté.</p>
+                <p className='panel-sub'>Ton compte s'ouvre sur 2 appareils en même temps. Au troisième, le moins utilisé est déconnecté. Tu as oublié de te déconnecter ailleurs ? Déconnecte tous tes autres appareils. Celui-ci reste connecté.</p>
             </div>
             <ErrorBanner error={state.error} />
             <SuccessBanner message={state.success} />

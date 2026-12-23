@@ -183,7 +183,7 @@ describe('Envoi réel par SMTP', () => {
         const c = server.client()
         await new Promise((resolve) => smtp.close(resolve))
         await c.register({ email: 'panne@exemple.fr', verify: false })
-        await until(() => server.output.includes('Envoi du code impossible'))
+        await until(() => server.output.includes('Envoi de l\'email impossible'))
         assert.equal((await c.post('/api/account/email/send', {})).status, 502)
     })
 })

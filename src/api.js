@@ -18,7 +18,7 @@ async function request(path, { method = 'GET', body } = {}) {
     if (!res.ok) {
         // Session expirée ou révoquée : on prévient l'application pour revenir à l'écran de connexion
         if (res.status === 401 && !path.startsWith('/auth/')) {
-            window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+            window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT, { detail: data.code }))
         }
         const error = new Error(data.error || (res.status === 500 || res.status === 504
             ? 'Le serveur ne répond pas. Lance-le avec "npm run dev".'
@@ -63,6 +63,8 @@ export const api = {
     me: () => request('/auth/me'),
     register: (name, email, password) => request('/auth/register', { method: 'POST', body: { name, email, password } }),
     login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password } }),
+    forgotPassword: (email) => request('/auth/password/forgot', { method: 'POST', body: { email } }),
+    resetPassword: (token, password) => request('/auth/password/reset', { method: 'POST', body: { token, password } }),
     logout: () => request('/auth/logout', { method: 'POST' }),
 
     verifyEmail: (code) => request('/account/email/verify', { method: 'POST', body: { code } }),
@@ -96,6 +98,7 @@ export const AUTH_ERRORS = {
     invalide: 'La connexion avec Google a échoué. Réessaie.',
     compte_existant: 'Un compte existe déjà avec cet email. Connecte-toi avec ton mot de passe, puis associe Google depuis « Mon compte ».',
     deja_lie: 'Ce compte Google est déjà associé à un autre compte Blocuso.',
+    autre_appareil: 'Ton compte a été ouvert sur un autre appareil : 2 maximum en même temps. Si ce n\'est pas toi, change ton mot de passe.',
     desactive: 'Ce compte est désactivé.',
     reauth: 'La confirmation avec Google a échoué, réessaie.',
     limite: 'Trop de comptes créés récemment depuis ta connexion. Réessaie plus tard.',
