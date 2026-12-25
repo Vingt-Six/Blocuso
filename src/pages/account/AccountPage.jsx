@@ -421,6 +421,7 @@ function AccountPage({ query }) {
             <GoogleSection notice={notice} />
             <SessionsSection />
             <DeleteSection />
+            <a className='account-privacy' href="#/confidentialite">Politique de confidentialité</a>
         </div>
     )
 }

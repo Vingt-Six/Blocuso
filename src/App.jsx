@@ -15,6 +15,7 @@ import ForgotPage from './pages/auth/ForgotPage'
 import ResetPage from './pages/auth/ResetPage'
 import VerifyPage from './pages/auth/VerifyPage'
 import LandingPage from './pages/landing/LandingPage'
+import PrivacyPage from './pages/privacy/PrivacyPage'
 import AccountPage from './pages/account/AccountPage'
 import AdminPage from './pages/admin/AdminPage'
 import { useAuth } from './auth/context'
@@ -63,6 +64,9 @@ function App() {
     useEffect(() => {
         if (status === 'authenticated' && AUTH_SECTIONS.includes(section)) navigate('/')
     }, [status, section])
+
+    // Lisible par tous, connecté ou non
+    if (section === 'confidentialite') return <PrivacyPage />
 
     if (status === 'loading') {
         return <div className='app-loading'><div className='spinner' /></div>

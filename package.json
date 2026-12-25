@@ -16,6 +16,8 @@
     "preview": "vite preview",
     "start": "node --env-file-if-exists=.env server/index.js",
     "create-admin": "node --env-file-if-exists=.env server/scripts/create-admin.js",
+    "deploy": "bash deploy/envoyer.sh",
+    "sauvegarde": "bash deploy/sauvegarder.sh",
     "test": "node --test \"server/tests/*.test.js\""
   },
   "dependencies": {

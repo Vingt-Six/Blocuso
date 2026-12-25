@@ -243,6 +243,7 @@ function LandingPage() {
             <footer className='lp-footer'>
                 <span>Blocuso, {new Date().getFullYear()}</span>
                 <span>Bon blocus !</span>
+                <a href="#/confidentialite">Confidentialité</a>
                 <a href="#/connexion">Se connecter</a>
             </footer>
         </div>

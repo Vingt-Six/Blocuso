@@ -177,6 +177,11 @@ function AuthPage({ mode, errorCode, info, email, setEmail }) {
                         ? (isRegister ? 'Création du compte…' : 'Connexion…')
                         : (isRegister ? 'Créer mon compte' : 'Se connecter')}
                 </button>
+                {isRegister && (
+                    <p className='auth-privacy'>
+                        Blocuso garde tes cours et les envoie à une IA pour créer tes tests. <a href="#/confidentialite">Ce qu'on fait de tes données</a>
+                    </p>
+                )}
                 <Pencil {...pencil} />
             </form>
         </AuthBook>

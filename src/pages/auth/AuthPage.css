@@ -240,3 +240,6 @@
     .auth-sheet h1 { font-size: 27px; }
     .auth-tabs { right: auto; left: 24px; }
 }
+
+.auth-privacy { font-size: 13px; line-height: 1.5; color: var(--color-text-muted); }
+.auth-privacy a { color: var(--color-primary-dark); }

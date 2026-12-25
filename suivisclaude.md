@@ -471,3 +471,26 @@ Donc avec Haiku, 1 000 générations ≈ 6 $ ; avec Sonnet ≈ 110 $. Quand on r
 - **L'appareil déconnecté** voit un message qui explique pourquoi et conseille de changer de mot de passe si ce n'est pas lui.
 - **Pendant un examen**, l'appareil reste compté comme utilisé.
 - **Réglage** : `MAX_DEVICES` dans le `.env` (0 = sans limite).
+
+## Demande — 23 décembre 2026 (mise en ligne)
+
+> tranquille on va le garder en tête pour plus tard. j'aimerais le mettre en ligne maintenant
+
+## Ce qui a été fait
+
+- **`npm run deploy`** : teste, construit et envoie le site. La première fois, il installe aussi tout le serveur.
+- **Sur le serveur** : HTTPS automatique, pare-feu, redémarrage automatique et sauvegarde de la base chaque nuit.
+- **Mise à jour ratée** : l'ancienne version et sa base sont remises en ligne.
+- **`npm run sauvegarde`** : copie la base et les cours sur le Mac.
+- **Guide pas à pas** : `deploy/GUIDE.md`.
+- **Gardé pour plus tard** : le choix entre un test « Rapide » et « Approfondi » (Opus).
+
+## Demande — 23 décembre 2026 (page de confidentialité)
+
+> ip : 89.234.183.186
+> et oui contact@blocuso.be c'est bien
+
+- **Nouvelle page** `#/confidentialite` : ce que le site garde, pourquoi, qui y a accès, combien de temps et les droits de l'étudiant.
+- **Liens** en bas de l'accueil, à l'inscription et dans « Mon compte ».
+- **Garde-fou** : `npm run deploy` refuse de partir tant que le nom du responsable n'est pas rempli.
+- **Sauvegardes** : `npm run sauvegarde` signale les copies de 30 jours ou plus, à supprimer.

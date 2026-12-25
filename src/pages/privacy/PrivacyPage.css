@@ -1,0 +1,33 @@
+.privacy {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 20px 64px;
+}
+
+.privacy-logo { display: block; width: fit-content; margin: 0 auto 24px; }
+
+/* Une feuille de cahier, avec sa marge rouge */
+.privacy-sheet {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 48px 56px 48px 84px;
+    border-radius: 6px 16px 16px 6px;
+    font-size: 16px;
+    line-height: 1.6;
+    background: linear-gradient(#EFA9B2, #EFA9B2) no-repeat 52px 0 / 1.5px 100%, white;
+}
+
+/* Titre sans accents : la police « titre » n'en a pas */
+.privacy-sheet h1 { font-family: var(--font-display); font-weight: 400; font-size: 36px; line-height: 1.1; }
+.privacy-sheet h2 { margin: 34px 0 8px; font-size: 20px; font-weight: 700; }
+.privacy-intro { margin-top: 14px; }
+.privacy-sheet ul { margin: 0; padding-left: 20px; }
+.privacy-sheet li + li, .privacy-sheet p + p, .privacy-sheet ul + p { margin-top: 10px; }
+.privacy-sheet a:not(.btn) { color: var(--color-primary-dark); overflow-wrap: anywhere; }
+.privacy-back { margin-top: 36px; text-decoration: none; }
+
+@media (max-width: 600px) {
+    .privacy { padding: 20px 12px 40px; }
+    .privacy-sheet { padding: 32px 20px 36px 38px; background-position: 20px 0; }
+    .privacy-sheet h1 { font-size: 30px; }
+}
